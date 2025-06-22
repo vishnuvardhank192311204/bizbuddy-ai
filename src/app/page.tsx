@@ -1,5 +1,6 @@
-'use server';
+'use client';
 
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -25,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 
 type RecentSale = {
@@ -40,13 +42,116 @@ type RecentTransaction = {
   date: string;
 };
 
-export default async function Home() {
-  let customers: Customer[] = [];
-  try {
-    customers = await getCustomers();
-  } catch (error) {
-    console.error("Error fetching initial data for dashboard:", error);
-    // Optionally render an error state or fallback
+function DashboardSkeleton() {
+  return (
+    <div className="flex min-h-screen w-full flex-col">
+      <main className="flex flex-1 flex-col gap-4 md:gap-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Dashboard</h1>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+          {[...Array(4)].map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-16 mb-2" />
+                <Skeleton className="h-3 w-32" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+          <Card className="xl:col-span-2">
+            <CardHeader className="flex flex-row items-center">
+              <div className="grid gap-2">
+                <CardTitle>Transactions</CardTitle>
+                <CardDescription>Recent transactions from your store.</CardDescription>
+              </div>
+              <Button asChild size="sm" className="ml-auto gap-1">
+                <Link href="/contacts">
+                  View All
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Customer</TableHead>
+                    <TableHead className="hidden xl:table-column">Date</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[...Array(5)].map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell>
+                        <Skeleton className="h-5 w-24" />
+                        <div className='mt-1'>
+                          <Skeleton className="h-4 w-32" />
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden xl:table-column">
+                        <Skeleton className="h-4 w-20" />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Skeleton className="h-4 w-12 ml-auto" />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Sales</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-8">
+              {[...Array(5)].map((_, i) => (
+                 <div className="flex items-center gap-4" key={i}>
+                  <Skeleton className="h-9 w-9 rounded-full" />
+                  <div className="grid gap-1">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <Skeleton className="h-5 w-16 ml-auto" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default function Home() {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchDashboardData = useCallback(async () => {
+    // No need to set loading true here if we do it initially
+    try {
+      const fetchedCustomers = await getCustomers();
+      setCustomers(fetchedCustomers);
+    } catch (error) {
+      console.error("Error fetching data for dashboard:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData]);
+  
+  if (isLoading) {
+    return <DashboardSkeleton />;
   }
 
   const totalCustomers = customers.length;
@@ -57,20 +162,20 @@ export default async function Home() {
   const metrics = {
     customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
     payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
-    pending: { value: totalPending.toFixed(2), subtext: `${pendingCount} pending` },
-    received: { value: totalReceived.toFixed(2), percentage: `from ${totalCustomers} customers` },
+    pending: { value: `₹${totalPending.toFixed(2)}`, subtext: `${pendingCount} pending` },
+    received: { value: `₹${totalReceived.toFixed(2)}`, percentage: `from ${totalCustomers} customers` },
   };
   
   const recentSales: RecentSale[] = customers.slice(0, 5).map(c => ({
     name: c.name,
     email: c.phone,
-    amount: `+${c.paid.toFixed(2)}`,
+    amount: `+₹${c.paid.toFixed(2)}`,
   }));
 
   const recentTransactions: RecentTransaction[] = customers.slice(0, 5).map(c => ({
       name: c.name,
       email: c.phone,
-      amount: c.totalAmount.toFixed(2),
+      amount: `₹${c.totalAmount.toFixed(2)}`,
       date: format(c.createdAt, 'yyyy-MM-dd'),
   }));
 
