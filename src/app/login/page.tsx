@@ -51,7 +51,7 @@ export default function LoginPage() {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     
     // Simple check for demo purposes (user: admin, pass: password)
-    if (data.username === 'admin' && data.password === 'password') {
+    if (data.username.trim() === 'admin' && data.password.trim() === 'password') {
       toast({
         title: 'Login Successful',
         description: `Welcome back, ${data.username}!`,
