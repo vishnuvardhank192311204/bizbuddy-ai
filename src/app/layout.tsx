@@ -5,7 +5,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'AHOBILESHWARA FOOD PRODUCT',
+  title: 'AHOBILESHWARA FOOD PRODUCTS',
   description: 'Your AI-powered business assistant',
 };
 

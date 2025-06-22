@@ -61,8 +61,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="size-7 text-primary" />
-            <span className="text-lg font-semibold tracking-tight">AHOBILESHWARA FOOD PRODUCT</span>
+            <Logo className="size-10" />
+            <span className="text-sm font-semibold tracking-tight">AHOBILESHWARA FOOD PRODUCTS</span>
           </div>
         </SidebarHeader>
         <SidebarContent>

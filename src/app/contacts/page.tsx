@@ -338,7 +338,7 @@ export default function CustomersPage() {
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="mb-2 text-lg font-bold">
-                        AHOBILESHWARA FOOD PRODUCT
+                        AHOBILESHWARA FOOD PRODUCTS
                       </h3>
                       <p className="text-muted-foreground">123 Business Lane</p>
                       <p className="text-muted-foreground">
