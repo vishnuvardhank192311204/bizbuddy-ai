@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -105,7 +106,7 @@ function DashboardSkeleton() {
           <Card>
             <CardHeader>
                 <CardTitle><Skeleton className="h-6 w-36" /></CardTitle>
-                <CardDescription><Skeleton className="h-4 w-48" /></CardDescription>
+                <div className="text-sm text-muted-foreground"><Skeleton className="h-4 w-48" /></div>
             </CardHeader>
             <CardContent className="grid gap-6">
                 <div>
