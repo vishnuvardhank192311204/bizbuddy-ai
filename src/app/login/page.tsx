@@ -51,7 +51,7 @@ export default function LoginPage() {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     
     // Simple check for demo purposes (user: admin, pass: password)
-    if (data.username.trim() === 'admin' && data.password.trim() === 'password') {
+    if (data.username.trim().toLowerCase() === 'admin' && data.password.trim() === 'password') {
       toast({
         title: 'Login Successful',
         description: `Welcome back, ${data.username}!`,
@@ -63,6 +63,7 @@ export default function LoginPage() {
         title: 'Invalid Credentials',
         description: 'The username or password you entered is incorrect.',
       });
+      form.setError("username", { type: "manual" });
       form.setError("password", { type: "manual", message: "Invalid username or password" });
     }
     setIsLoading(false);
