@@ -44,6 +44,7 @@ const FormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   phone: z.string().min(10, 'Please enter a valid phone number.'),
   bags: z.coerce.number().int().min(0, 'Number of bags must be a positive number.'),
+  totalAmount: z.coerce.number().min(0, 'Total amount must be a positive number.'),
   paid: z.coerce.number().min(0, 'Paid amount must be a positive number.'),
   pending: z.coerce.number().min(0, 'Pending amount must be a positive number.'),
 });
@@ -51,15 +52,16 @@ const FormSchema = z.object({
 type Customer = { id: string } & z.infer<typeof FormSchema>;
 
 const initialCustomers: Customer[] = [
-    { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, paid: 100, pending: 25 },
-    { id: '2', name: 'Bob Williams', phone: '444-555-6666', bags: 2, paid: 50, pending: 0 },
-    { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, paid: 150, pending: 50 },
+    { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, totalAmount: 125, paid: 100, pending: 25 },
+    { id: '2', name: 'Bob Williams', phone: '444-555-6666', bags: 2, totalAmount: 50, paid: 50, pending: 0 },
+    { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, totalAmount: 200, paid: 150, pending: 50 },
 ];
 
 const defaultFormValues = {
   name: '',
   phone: '',
   bags: 0,
+  totalAmount: 0,
   paid: 0,
   pending: 0,
 };
@@ -73,6 +75,15 @@ export default function CustomersPage() {
     resolver: zodResolver(FormSchema),
     defaultValues: defaultFormValues,
   });
+  
+  const { watch, setValue } = form;
+  const totalAmount = watch('totalAmount');
+  const paidAmount = watch('paid');
+
+  React.useEffect(() => {
+    const newPending = Math.max(0, (totalAmount || 0) - (paidAmount || 0));
+    setValue('pending', newPending, { shouldValidate: true });
+  }, [totalAmount, paidAmount, setValue]);
 
   const handleAddClick = () => {
     setEditingCustomer(null);
@@ -218,7 +229,20 @@ export default function CustomersPage() {
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="totalAmount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Total Amount</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 125" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="paid"
@@ -239,7 +263,7 @@ export default function CustomersPage() {
                     <FormItem>
                       <FormLabel>Pending Amount</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 25" {...field} />
+                        <Input type="number" placeholder="e.g., 25" {...field} disabled />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
