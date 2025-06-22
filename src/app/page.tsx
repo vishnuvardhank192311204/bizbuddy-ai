@@ -7,9 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import { ArrowUpRight, Lightbulb, FileText, BrainCircuit, CalendarClock, Users, DollarSign } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -18,146 +15,76 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { Receipt } from 'lucide-react';
 
-const RevenueChart = dynamic(() => import('@/components/revenue-chart').then(mod => mod.RevenueChart), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[300px] w-full" />,
-});
+const customers = [
+  {
+    id: '1',
+    name: 'Alice Johnson',
+    contact: '555-0101',
+    receiptId: 'RPT-001',
+  },
+  {
+    id: '2',
+    name: 'Bob Williams',
+    contact: '555-0102',
+    receiptId: 'RPT-002',
+  },
+  {
+    id: '3',
+    name: 'Charlie Brown',
+    contact: '555-0103',
+    receiptId: 'RPT-003',
+  },
+  {
+    id: '4',
+    name: 'Diana Miller',
+    contact: '555-0104',
+    receiptId: 'RPT-004',
+  },
+  {
+    id: '5',
+    name: 'Ethan Davis',
+    contact: '555-0105',
+    receiptId: 'RPT-005',
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Revenue
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">$45,231.89</div>
-            <p className="text-xs text-muted-foreground">
-              +20.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">New Contacts</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+235</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming Dates</CardTitle>
-            <CalendarClock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">3</div>
-            <p className="text-xs text-muted-foreground">
-              in the next 30 days
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle>Revenue Overview</CardTitle>
-          </CardHeader>
-          <CardContent className="pl-2">
-            <RevenueChart />
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>
-              Use our AI tools to boost your business.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-             <Link href="/startup-idea-generator" className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                <div className="p-3 bg-muted rounded-lg">
-                    <Lightbulb className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                    <p className="font-semibold">Startup Idea Generator</p>
-                    <p className="text-sm text-muted-foreground">Get inspired with new ideas.</p>
-                </div>
-                <ArrowUpRight className="h-5 w-5 ml-auto text-muted-foreground" />
-            </Link>
-             <Link href="/business-name-generator" className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                <div className="p-3 bg-muted rounded-lg">
-                    <BrainCircuit className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                    <p className="font-semibold">Business Name Generator</p>
-                    <p className="text-sm text-muted-foreground">Find the perfect name.</p>
-                </div>
-                <ArrowUpRight className="h-5 w-5 ml-auto text-muted-foreground" />
-            </Link>
-             <Link href="/mission-statement-crafter" className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                <div className="p-3 bg-muted rounded-lg">
-                    <FileText className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                    <p className="font-semibold">Mission Statement Crafter</p>
-                    <p className="text-sm text-muted-foreground">Define your purpose.</p>
-                </div>
-                <ArrowUpRight className="h-5 w-5 ml-auto text-muted-foreground" />
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-
-       <Card>
-        <CardHeader>
-          <CardTitle>Recent Contacts</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead className="text-right">Added</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow>
-                <TableCell>
-                  <div className="font-medium">John Doe</div>
-                  <div className="text-sm text-muted-foreground">
-                    john.doe@acme.com
-                  </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Customers</CardTitle>
+        <CardDescription>
+          A list of your recent customers.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Customer Name</TableHead>
+              <TableHead>Contact No.</TableHead>
+              <TableHead className="text-right">Bill Receipt</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {customers.map((customer) => (
+              <TableRow key={customer.id}>
+                <TableCell className="font-medium">{customer.name}</TableCell>
+                <TableCell>{customer.contact}</TableCell>
+                <TableCell className="text-right">
+                  <Button variant="outline" size="sm">
+                    <Receipt className="mr-2 h-4 w-4" />
+                    View Receipt
+                  </Button>
                 </TableCell>
-                <TableCell>Acme Inc.</TableCell>
-                <TableCell className="text-right">2 days ago</TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>
-                  <div className="font-medium">Jane Smith</div>
-                  <div className="text-sm text-muted-foreground">
-                    jane.smith@globex.com
-                  </div>
-                </TableCell>
-                <TableCell>Globex Corp.</TableCell>
-                <TableCell className="text-right">5 days ago</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-    </div>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   );
 }
