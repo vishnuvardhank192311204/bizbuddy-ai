@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, User, Phone } from 'lucide-react';
+import { Loader2, User, KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -27,68 +27,43 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
-const DetailsSchema = z.object({
+const FormSchema = z.object({
   username: z.string().min(2, 'Username must be at least 2 characters.'),
-  phone: z.string().min(10, 'Please enter a valid phone number.'),
-});
-
-const OTPSchema = z.object({
-  otp: z.string().length(6, 'OTP must be 6 digits.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
 
 export default function LoginPage() {
-  const [step, setStep] = useState<'details' | 'otp'>('details');
   const [isLoading, setIsLoading] = useState(false);
-  const [username, setUsername] = useState('');
   const { toast } = useToast();
   const router = useRouter();
 
-  const detailsForm = useForm<z.infer<typeof DetailsSchema>>({
-    resolver: zodResolver(DetailsSchema),
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
     defaultValues: {
       username: '',
-      phone: '',
+      password: '',
     },
   });
 
-  const otpForm = useForm<z.infer<typeof OTPSchema>>({
-    resolver: zodResolver(OTPSchema),
-    defaultValues: {
-      otp: '',
-    },
-  });
-
-  async function onDetailsSubmit(data: z.infer<typeof DetailsSchema>) {
+  async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
-    setUsername(data.username);
-    // Simulate sending OTP
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    setStep('otp');
-    toast({
-      title: 'OTP Sent',
-      description: `An OTP has been sent to ${data.phone}. (Hint: use 123456)`,
-    });
-  }
-
-  async function onOtpSubmit(data: z.infer<typeof OTPSchema>) {
-    setIsLoading(true);
-    // Simulate verifying OTP
+    // Simulate login verification
     await new Promise((resolve) => setTimeout(resolve, 1000));
     
-    if (data.otp === '123456') {
+    // Simple check for demo purposes (user: admin, pass: password)
+    if (data.username === 'admin' && data.password === 'password') {
       toast({
         title: 'Login Successful',
-        description: `Welcome back, ${username}!`,
+        description: `Welcome back, ${data.username}!`,
       });
       router.push('/');
     } else {
       toast({
         variant: 'destructive',
-        title: 'Invalid OTP',
-        description: 'The OTP you entered is incorrect. Please try again.',
+        title: 'Invalid Credentials',
+        description: 'The username or password you entered is incorrect.',
       });
-      otpForm.setError("otp", { type: "manual", message: "Invalid OTP" });
+      form.setError("password", { type: "manual", message: "Invalid username or password" });
     }
     setIsLoading(false);
   }
@@ -96,105 +71,59 @@ export default function LoginPage() {
   return (
     <div className="flex items-center justify-center min-h-screen">
       <Card className="w-full max-w-sm">
-        {step === 'details' ? (
-          <Form {...detailsForm}>
-            <form onSubmit={detailsForm.handleSubmit(onDetailsSubmit)}>
-              <CardHeader>
-                <CardTitle>Login</CardTitle>
-                <CardDescription>
-                  Enter your username and phone number to receive an OTP.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <FormField
-                  control={detailsForm.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Username</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input placeholder="e.g., john.doe" {...field} className="pl-9" />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={detailsForm.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input placeholder="e.g., +1234567890" type="tel" {...field} className="pl-9" />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-              <CardFooter>
-                <Button type="submit" disabled={isLoading} className="w-full">
-                  {isLoading ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    'Send OTP'
-                  )}
-                </Button>
-              </CardFooter>
-            </form>
-          </Form>
-        ) : (
-          <Form {...otpForm}>
-            <form onSubmit={otpForm.handleSubmit(onOtpSubmit)}>
-              <CardHeader>
-                <CardTitle>Enter OTP</CardTitle>
-                <CardDescription>
-                  Please enter the 6-digit OTP sent to your phone.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <FormField
-                  control={otpForm.control}
-                  name="otp"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>One-Time Password</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="••••••"
-                          {...field}
-                          maxLength={6}
-                          autoComplete="one-time-code"
-                          type="tel"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-              <CardFooter className="flex flex-col gap-4">
-                <Button type="submit" disabled={isLoading} className="w-full">
-                  {isLoading ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    'Verify OTP'
-                  )}
-                </Button>
-                <Button variant="link" size="sm" onClick={() => setStep('details')}>
-                    Use a different number?
-                </Button>
-              </CardFooter>
-            </form>
-          </Form>
-        )}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <CardTitle>Login</CardTitle>
+              <CardDescription>
+                Enter your credentials to access your account.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Username</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="e.g., admin" {...field} className="pl-9" />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="e.g., password" type="password" {...field} className="pl-9" />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  'Login'
+                )}
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
       </Card>
     </div>
   );
