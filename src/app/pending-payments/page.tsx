@@ -19,13 +19,19 @@ import {
 
 export default async function PendingPaymentsPage() {
   const allCustomers = await getCustomers();
-  const pendingCustomers = allCustomers.filter(c => c.pending > 0);
+  const pendingCustomers = allCustomers
+    .filter(c => c.pending > 0)
+    .sort((a, b) => b.pending - a.pending);
+
+  const totalPending = pendingCustomers.reduce((sum, c) => sum + c.pending, 0);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Pending Payments</CardTitle>
-        <CardDescription>View all customers with outstanding balances.</CardDescription>
+        <CardDescription>
+          View all customers with outstanding balances. Total pending: <strong>₹{totalPending.toFixed(2)}</strong>
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
@@ -43,9 +49,9 @@ export default async function PendingPaymentsPage() {
               <TableRow key={customer.id}>
                 <TableCell className="font-medium">{customer.name}</TableCell>
                 <TableCell>{customer.phone}</TableCell>
-                <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
-                <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
-                <TableCell className="text-right font-semibold">{customer.pending.toFixed(2)}</TableCell>
+                <TableCell className="text-right">₹{customer.totalAmount.toFixed(2)}</TableCell>
+                <TableCell className="text-right">₹{customer.paid.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-semibold text-destructive">₹{customer.pending.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
