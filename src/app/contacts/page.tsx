@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Pencil, Receipt, X } from 'lucide-react';
 import { Logo } from '@/components/icons';
+import { format } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -181,7 +182,7 @@ export default function CustomersPage() {
                         </div>
                         <div className="text-right">
                             <h4 className="font-semibold">Date</h4>
-                            <p>{new Date().toLocaleDateString()}</p>
+                            <p>{format(new Date(), 'dd/MM/yy')}</p>
                         </div>
                     </div>
                   </div>
