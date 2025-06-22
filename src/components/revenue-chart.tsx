@@ -37,11 +37,11 @@ export function RevenueChart() {
         <YAxis
           tickLine={false}
           axisLine={false}
-          tickFormatter={(value) => `$${Number(value) / 1000}k`}
+          tickFormatter={(value) => `₹${Number(value) / 1000}k`}
         />
         <ChartTooltip
           cursor={false}
-          content={<ChartTooltipContent formatter={(value) => `$${Number(value).toLocaleString()}`} hideLabel />}
+          content={<ChartTooltipContent formatter={(value) => `₹${Number(value).toLocaleString()}`} hideLabel />}
         />
         <Bar dataKey="revenue" fill="var(--color-revenue)" radius={8} />
       </BarChart>

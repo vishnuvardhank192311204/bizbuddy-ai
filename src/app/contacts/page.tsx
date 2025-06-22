@@ -207,8 +207,8 @@ export default function CustomersPage() {
                 </TableCell>
                 <TableCell>{customer.phone}</TableCell>
                 <TableCell>{customer.bags}</TableCell>
-                <TableCell>${customer.paid.toFixed(2)}</TableCell>
-                <TableCell>${customer.pending.toFixed(2)}</TableCell>
+                <TableCell>₹{customer.paid.toFixed(2)}</TableCell>
+                <TableCell>₹{customer.pending.toFixed(2)}</TableCell>
                 <TableCell className="text-right space-x-2">
                   <Button variant="ghost" size="icon" onClick={() => deleteCustomer(customer.id)}>
                     <Trash2 className="w-4 h-4" />
