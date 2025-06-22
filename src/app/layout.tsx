@@ -16,6 +16,8 @@ const ptSans = PT_Sans({
 export const metadata: Metadata = {
   title: 'AHOBILESHWARA FOOD PRODUCTS',
   description: 'Your AI-powered business assistant',
+  manifest: '/manifest.json',
+  themeColor: '#38a7d6',
 };
 
 export default function RootLayout({
@@ -25,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${ptSans.variable} font-body antialiased`}>
+      <body>
         <SidebarProvider>
           <AppLayout>{children}</AppLayout>
         </SidebarProvider>
