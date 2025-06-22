@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ArrowUpRight, Lightbulb, FileText, BrainCircuit, CalendarClock, Users, DollarSign } from 'lucide-react';
 import {
   Table,
@@ -15,7 +16,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { RevenueChart } from '@/components/revenue-chart';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const RevenueChart = dynamic(() => import('@/components/revenue-chart').then(mod => mod.RevenueChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[300px] w-full" />,
+});
 
 export default function Home() {
   return (
