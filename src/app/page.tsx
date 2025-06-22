@@ -1,12 +1,10 @@
-'use client';
+'use server';
 
 import Link from 'next/link';
-import * as React from 'react';
 import {
   ArrowUpRight,
   CreditCard,
   Users,
-  Loader2,
 } from 'lucide-react';
 import { getCustomers, type Customer } from '@/services/customerService';
 
@@ -27,7 +25,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
 type RecentSale = {
@@ -43,70 +40,39 @@ type RecentTransaction = {
   date: string;
 };
 
-export default function Home() {
-  const [customers, setCustomers] = React.useState<Customer[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-  const { toast } = useToast();
+export default async function Home() {
+  let customers: Customer[] = [];
+  try {
+    customers = await getCustomers();
+  } catch (error) {
+    console.error("Error fetching initial data for dashboard:", error);
+    // Optionally render an error state or fallback
+  }
 
-  React.useEffect(() => {
-    async function fetchInitialData() {
-      setIsLoading(true);
-      try {
-        const fetchedCustomers = await getCustomers();
-        setCustomers(fetchedCustomers);
-      } catch (error) {
-        console.error("Error fetching initial data for dashboard:", error);
-        toast({
-          variant: 'destructive',
-          title: 'Failed to load dashboard data',
-          description: 'Could not fetch customer data. Please check your connection or Firebase setup.',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchInitialData();
-  }, [toast]);
+  const totalCustomers = customers.length;
+  const totalReceived = customers.reduce((sum, c) => sum + c.paid, 0);
+  const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
+  const pendingCount = customers.filter(c => c.pending > 0).length;
 
-  const metrics = React.useMemo(() => {
-    const totalCustomers = customers.length;
-    const totalReceived = customers.reduce((sum, c) => sum + c.paid, 0);
-    const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
-    const pendingCount = customers.filter(c => c.pending > 0).length;
-
-    return {
-      customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
-      payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
-      pending: { value: totalPending.toFixed(2), subtext: `${pendingCount} pending` },
-      received: { value: totalReceived.toFixed(2), percentage: `from ${totalCustomers} customers` },
-    };
-  }, [customers]);
+  const metrics = {
+    customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
+    payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
+    pending: { value: totalPending.toFixed(2), subtext: `${pendingCount} pending` },
+    received: { value: totalReceived.toFixed(2), percentage: `from ${totalCustomers} customers` },
+  };
   
-  const recentSales: RecentSale[] = React.useMemo(() => 
-    customers.slice(0, 5).map(c => ({
+  const recentSales: RecentSale[] = customers.slice(0, 5).map(c => ({
+    name: c.name,
+    email: c.phone,
+    amount: `+${c.paid.toFixed(2)}`,
+  }));
+
+  const recentTransactions: RecentTransaction[] = customers.slice(0, 5).map(c => ({
       name: c.name,
       email: c.phone,
-      amount: `+${c.paid.toFixed(2)}`,
-    })),
-  [customers]);
-
-  const recentTransactions: RecentTransaction[] = React.useMemo(() =>
-    customers.slice(0, 5).map(c => ({
-        name: c.name,
-        email: c.phone,
-        amount: c.totalAmount.toFixed(2),
-        date: format(c.createdAt, 'yyyy-MM-dd'),
-    })),
-  [customers]);
-
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
+      amount: c.totalAmount.toFixed(2),
+      date: format(c.createdAt, 'yyyy-MM-dd'),
+  }));
 
   return (
     <div className="flex min-h-screen w-full flex-col">
