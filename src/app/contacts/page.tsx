@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Pencil, Receipt } from 'lucide-react';
+import { Logo } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -330,7 +331,10 @@ export default function CustomersPage() {
               <div className="space-y-6 text-sm">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="font-bold text-lg">BizBuddy AI</h3>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Logo className="h-8 w-8 text-primary" />
+                      <h3 className="font-bold text-lg">BizBuddy AI</h3>
+                    </div>
                     <p className="text-muted-foreground">123 Business Lane</p>
                     <p className="text-muted-foreground">Businesstown, BS 54321</p>
                   </div>
