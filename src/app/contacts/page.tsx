@@ -340,10 +340,9 @@ export default function CustomersPage() {
                       <h3 className="mb-2 text-lg font-bold">
                         AHOBILESHWARA FOOD PRODUCTS
                       </h3>
-                      <p className="text-muted-foreground">123 Business Lane</p>
-                      <p className="text-muted-foreground">
-                        Businesstown, BS 54321
-                      </p>
+                      <p className="text-muted-foreground">Periyapalayam</p>
+                      <p className="text-muted-foreground">Enambakkam rd,</p>
+                      <p className="text-muted-foreground">Chennai 601102.</p>
                     </div>
                     <div className="text-right">
                       <h4 className="font-semibold">Bill to:</h4>
