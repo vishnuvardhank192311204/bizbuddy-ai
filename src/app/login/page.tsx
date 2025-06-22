@@ -47,24 +47,26 @@ export default function LoginPage() {
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
-    // Simulate login verification
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    // Simple check for demo purposes (user: admin, pass: password)
-    if (data.username.trim().toLowerCase() === 'admin' && data.password.trim() === 'password') {
+
+    if (data.username === 'admin' && data.password === 'password') {
       toast({
         title: 'Login Successful',
-        description: `Welcome back, ${data.username}!`,
+        description: 'Welcome back, admin!',
       });
       router.push('/');
     } else {
       toast({
         variant: 'destructive',
         title: 'Invalid Credentials',
-        description: 'The username or password you entered is incorrect.',
+        description: 'Please use "admin" and "password" to log in.',
       });
-      form.setError("username", { type: "manual" });
-      form.setError("password", { type: "manual", message: "Invalid username or password" });
+      form.clearErrors();
+      form.setError('username', { type: 'manual' });
+      form.setError('password', {
+        type: 'manual',
+        message: 'Invalid username or password.',
+      });
     }
     setIsLoading(false);
   }
@@ -77,6 +79,8 @@ export default function LoginPage() {
             <CardTitle>Login</CardTitle>
             <CardDescription>
               Enter your credentials to access your account.
+              <br />
+              Use <strong>admin</strong> and <strong>password</strong> to log in.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -89,7 +93,12 @@ export default function LoginPage() {
                   <FormControl>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="e.g., admin" {...field} className="pl-9" suppressHydrationWarning />
+                      <Input
+                        placeholder="admin"
+                        {...field}
+                        className="pl-9"
+                        suppressHydrationWarning
+                      />
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -105,7 +114,13 @@ export default function LoginPage() {
                   <FormControl>
                     <div className="relative">
                       <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="e.g., password" type="password" {...field} className="pl-9" suppressHydrationWarning />
+                      <Input
+                        placeholder="password"
+                        type="password"
+                        {...field}
+                        className="pl-9"
+                        suppressHydrationWarning
+                      />
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -114,12 +129,13 @@ export default function LoginPage() {
             />
           </CardContent>
           <CardFooter>
-            <Button type="submit" disabled={isLoading} className="w-full" suppressHydrationWarning>
-              {isLoading ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                'Login'
-              )}
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full"
+              suppressHydrationWarning
+            >
+              {isLoading ? <Loader2 className="animate-spin" /> : 'Login'}
             </Button>
           </CardFooter>
         </form>
