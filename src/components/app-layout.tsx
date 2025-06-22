@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -22,11 +23,12 @@ import {
   Users,
   BrainCircuit,
   LogIn,
+  LayoutDashboard,
 } from 'lucide-react';
 import { Logo } from './icons';
 
 const menuItems = [
-  { href: '/', label: 'Customers', icon: Users },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/startup-idea-generator', label: 'Startup Idea Generator', icon: Lightbulb },
   { href: '/business-name-generator', label: 'Business Name Generator', icon: BrainCircuit },
   { href: '/mission-statement-crafter', label: 'Mission Statement Crafter', icon: FileText },
