@@ -148,7 +148,7 @@ export default function CustomersPage() {
       const originalCustomers = customers;
 
       setCustomers((prev) =>
-        prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...data } : c))
+        prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...data, id: c.id, createdAt: c.createdAt } : c))
       );
       
       setDialogOpen(false);
@@ -222,7 +222,7 @@ export default function CustomersPage() {
   return (
     <>
       {billCustomer && (
-        <Card className="mb-6">
+        <Card className="mb-6" id="bill-receipt">
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
               <CardTitle>Bill Receipt</CardTitle>
@@ -230,7 +230,7 @@ export default function CustomersPage() {
                 A copy of the bill for {billCustomer.name}.
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 no-print">
                 <Button variant="outline" onClick={() => window.print()}>Print</Button>
                 <Button variant="ghost" size="icon" onClick={() => setBillCustomer(null)}>
                   <X className="h-4 w-4" />

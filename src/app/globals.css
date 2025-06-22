@@ -81,4 +81,32 @@
   body {
     @apply bg-background text-foreground;
   }
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    body * {
+      visibility: hidden;
+    }
+    #bill-receipt,
+    #bill-receipt * {
+      visibility: visible;
+    }
+    #bill-receipt {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      border: none !important;
+      box-shadow: none !important;
+      background: white !important;
+      color: black !important;
+    }
+    #bill-receipt .text-muted-foreground {
+      color: #555 !important;
+    }
+    #bill-receipt .text-primary {
+      color: #000 !important;
+    }
+  }
 }
