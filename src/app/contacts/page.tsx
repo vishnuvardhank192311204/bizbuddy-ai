@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -81,6 +82,7 @@ export default function CustomersPage() {
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = React.useState<Customer | null>(null);
+  const [filter, setFilter] = React.useState('all');
   const { toast } = useToast();
 
   const fetchCustomers = React.useCallback(async () => {
@@ -103,6 +105,17 @@ export default function CustomersPage() {
   React.useEffect(() => {
     fetchCustomers();
   }, [fetchCustomers]);
+
+  const { filteredCustomers, totalPending } = React.useMemo(() => {
+    const pendingCustomers = customers.filter(
+      (customer) => customer.pending > 0
+    );
+    if (filter === 'pending') {
+      const total = pendingCustomers.reduce((sum, c) => sum + c.pending, 0);
+      return { filteredCustomers: pendingCustomers, totalPending: total };
+    }
+    return { filteredCustomers: customers, totalPending: 0 };
+  }, [customers, filter]);
 
   const form = useForm<CustomerData>({
     resolver: zodResolver(CustomerFormSchema),
@@ -314,16 +327,42 @@ export default function CustomersPage() {
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle>Customer Management</CardTitle>
             <CardDescription>
-              View, add, and manage your customers.
+              {filter === 'all'
+                ? 'View, add, and manage your customers.'
+                : `Found ${
+                    filteredCustomers.length
+                  } customers with a total of ₹${totalPending.toFixed(
+                    2
+                  )} pending.`}
             </CardDescription>
           </div>
-          <Button onClick={handleAddClick}>
-            <PlusCircle className="mr-2" /> Add Customer
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
+              <Button
+                variant={filter === 'all' ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => setFilter('all')}
+                className="px-3 h-8 shadow-sm"
+              >
+                All
+              </Button>
+              <Button
+                variant={filter === 'pending' ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => setFilter('pending')}
+                className="px-3 h-8"
+              >
+                Pending
+              </Button>
+            </div>
+            <Button onClick={handleAddClick}>
+              <PlusCircle className="mr-2" /> Add Customer
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -347,7 +386,7 @@ export default function CustomersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {customers.map((customer) => (
+                  {filteredCustomers.map((customer) => (
                     <TableRow key={customer.id}>
                       <TableCell>
                         <div className="font-medium">{customer.name}</div>
@@ -376,10 +415,14 @@ export default function CustomersPage() {
                   ))}
                 </TableBody>
               </Table>
-              {customers.length === 0 && !isLoading && (
+              {filteredCustomers.length === 0 && !isLoading && (
                   <div className="text-center py-12 text-muted-foreground">
                       <p>No customers found.</p>
-                      <p className="text-sm">Click "Add Customer" to get started.</p>
+                      {filter === 'all' ? (
+                        <p className="text-sm">Click "Add Customer" to get started.</p>
+                      ) : (
+                        <p className="text-sm">No customers with pending payments found.</p>
+                      )}
                   </div>
               )}
             </>
