@@ -143,38 +143,61 @@ export default function CustomersPage() {
 
   async function onSubmit(data: CustomerData) {
     setIsSubmitting(true);
-    try {
-      if (editingCustomer) {
-        await updateCustomer(editingCustomer.id, data);
-        setCustomers((prev) =>
-          prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...data } : c))
-        );
-        toast({ title: 'Customer updated successfully' });
-      } else {
-        const newId = await addCustomer(data);
-        const newCustomer: Customer = {
-          id: newId,
-          ...data,
-          createdAt: new Date(),
-        };
-        setCustomers((prev) => [newCustomer, ...prev]);
-        toast({ title: 'Customer added successfully' });
-      }
+
+    if (editingCustomer) {
+      const originalCustomers = customers;
+
+      setCustomers((prev) =>
+        prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...data } : c))
+      );
+      
       setDialogOpen(false);
-      setEditingCustomer(null);
-      form.reset(defaultFormValues);
-    } catch (error) {
-      console.error('Failed to save customer:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Failed to save customer',
-        description: 'An unexpected error occurred. Please try again.',
-      });
-      // Re-fetch to sync with the database on error
-      fetchCustomers();
-    } finally {
-      setIsSubmitting(false);
+      
+      updateCustomer(editingCustomer.id, data)
+        .then(() => {
+          toast({ title: 'Customer updated successfully' });
+        })
+        .catch((error) => {
+          console.error('Failed to update customer:', error);
+          toast({
+            variant: 'destructive',
+            title: 'Failed to save changes',
+            description: 'Your changes were not saved. Please try again.',
+          });
+          setCustomers(originalCustomers);
+        });
+    } else {
+      const tempId = `temp-${Date.now()}`;
+      const newCustomer: Customer = {
+        id: tempId,
+        ...data,
+        createdAt: new Date(),
+      };
+      
+      setCustomers((prev) => [newCustomer, ...prev]);
+      setDialogOpen(false);
+
+      addCustomer(data)
+        .then((newId) => {
+          setCustomers((prev) =>
+            prev.map((c) => (c.id === tempId ? { ...c, id: newId } : c))
+          );
+          toast({ title: 'Customer added successfully' });
+        })
+        .catch((error) => {
+          console.error('Failed to add customer:', error);
+          toast({
+            variant: 'destructive',
+            title: 'Failed to add customer',
+            description: 'Customer was not saved. Please try again.',
+          });
+          setCustomers((prev) => prev.filter((c) => c.id !== tempId));
+        });
     }
+    
+    setEditingCustomer(null);
+    form.reset(defaultFormValues);
+    setIsSubmitting(false);
   }
 
   async function handleDeleteConfirm() {
@@ -191,7 +214,6 @@ export default function CustomersPage() {
           title: 'Failed to delete customer',
           description: 'An unexpected error occurred. Please try again.',
         });
-        // Re-fetch to sync with the database on error
         fetchCustomers();
       }
     }

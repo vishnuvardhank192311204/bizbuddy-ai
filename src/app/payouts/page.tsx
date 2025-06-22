@@ -127,42 +127,66 @@ export default function PayoutsPage() {
   
   async function onSubmit(data: PayoutData) {
     setIsSubmitting(true);
-    try {
-      if (editingPayout) {
-        await updatePayout(editingPayout.id, data);
-        setPayouts((prev) => {
-          const updated = prev.map((p) =>
-            p.id === editingPayout.id ? { ...p, ...data } : p
-          );
-          return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
-        });
-        toast({ title: 'Payout updated successfully' });
-      } else {
-        const newId = await addPayout(data);
-        const newPayout: Payout = {
-          id: newId,
-          ...data,
-        };
-        setPayouts((prev) => {
-            const updated = [newPayout, ...prev];
-            return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
-        });
-        toast({ title: 'Payout added successfully' });
-      }
-      setDialogOpen(false);
-      setEditingPayout(null);
-      form.reset(defaultFormValues);
-    } catch (error) {
-      console.error('Failed to save payout:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Failed to save payout',
-        description: 'An unexpected error occurred. Please try again.',
+
+    if (editingPayout) {
+      const originalPayouts = payouts;
+      
+      setPayouts((prev) => {
+        const updated = prev.map((p) =>
+          p.id === editingPayout.id ? { ...p, ...data, id: p.id } : p
+        );
+        return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
       });
-      fetchPayouts();
-    } finally {
-      setIsSubmitting(false);
+
+      setDialogOpen(false);
+      
+      updatePayout(editingPayout.id, data)
+        .then(() => {
+          toast({ title: 'Payout updated successfully' });
+        })
+        .catch((error) => {
+          console.error('Failed to update payout:', error);
+          toast({
+            variant: 'destructive',
+            title: 'Failed to save changes',
+            description: 'Your changes were not saved. Please try again.',
+          });
+          setPayouts(originalPayouts);
+        });
+    } else {
+      const tempId = `temp-${Date.now()}`;
+      const newPayout: Payout = {
+        id: tempId,
+        ...data,
+      };
+      
+      setPayouts((prev) => {
+          const updated = [newPayout, ...prev];
+          return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
+      });
+      setDialogOpen(false);
+
+      addPayout(data)
+        .then((newId) => {
+          setPayouts((prev) =>
+            prev.map((p) => (p.id === tempId ? { ...p, id: newId } : p))
+          );
+          toast({ title: 'Payout added successfully' });
+        })
+        .catch((error) => {
+          console.error('Failed to add payout:', error);
+          toast({
+            variant: 'destructive',
+            title: 'Failed to add payout',
+            description: 'Payout was not saved. Please try again.',
+          });
+          setPayouts((prev) => prev.filter((p) => p.id !== tempId));
+        });
     }
+    
+    setEditingPayout(null);
+    form.reset(defaultFormValues);
+    setIsSubmitting(false);
   }
 
   async function handleDeleteConfirm() {
