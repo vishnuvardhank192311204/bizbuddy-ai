@@ -331,7 +331,7 @@ export default function CustomersPage() {
               <div className="relative isolate overflow-hidden">
                 <div className="absolute inset-0 -z-10 flex items-center justify-center">
                   <Logo
-                    className="pointer-events-none h-64 w-64 opacity-10 text-foreground"
+                    className="pointer-events-none h-64 w-64 opacity-20 text-foreground"
                   />
                 </div>
                 <div className="space-y-6 p-4 text-sm">
