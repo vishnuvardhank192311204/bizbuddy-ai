@@ -44,6 +44,7 @@ const FormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   phone: z.string().min(10, 'Please enter a valid phone number.'),
   bags: z.coerce.number().int().min(0, 'Number of bags must be a positive number.'),
+  pricePerBag: z.coerce.number().min(0, 'Price must be a positive number.'),
   totalAmount: z.coerce.number().min(0, 'Total amount must be a positive number.'),
   paid: z.coerce.number().min(0, 'Paid amount must be a positive number.'),
   pending: z.coerce.number().min(0, 'Pending amount must be a positive number.'),
@@ -52,15 +53,16 @@ const FormSchema = z.object({
 type Customer = { id: string } & z.infer<typeof FormSchema>;
 
 const initialCustomers: Customer[] = [
-    { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, totalAmount: 125, paid: 100, pending: 25 },
-    { id: '2', name: 'Bob Williams', phone: '444-555-6666', bags: 2, totalAmount: 50, paid: 50, pending: 0 },
-    { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, totalAmount: 200, paid: 150, pending: 50 },
+    { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, pricePerBag: 25, totalAmount: 125, paid: 100, pending: 25 },
+    { id: '2', name: 'Bob Williams', phone: '444-555-6666', bags: 2, pricePerBag: 25, totalAmount: 50, paid: 50, pending: 0 },
+    { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, pricePerBag: 20, totalAmount: 200, paid: 150, pending: 50 },
 ];
 
 const defaultFormValues = {
   name: '',
   phone: '',
   bags: 0,
+  pricePerBag: 0,
   totalAmount: 0,
   paid: 0,
   pending: 0,
@@ -77,8 +79,15 @@ export default function CustomersPage() {
   });
   
   const { watch, setValue } = form;
+  const bags = watch('bags');
+  const pricePerBag = watch('pricePerBag');
   const totalAmount = watch('totalAmount');
   const paidAmount = watch('paid');
+
+  React.useEffect(() => {
+    const newTotal = (bags || 0) * (pricePerBag || 0);
+    setValue('totalAmount', newTotal, { shouldValidate: true });
+  }, [bags, pricePerBag, setValue]);
 
   React.useEffect(() => {
     const newPending = Math.max(0, (totalAmount || 0) - (paidAmount || 0));
@@ -141,8 +150,10 @@ export default function CustomersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Customer</TableHead>
-                <TableHead>Contact Number</TableHead>
-                <TableHead>No. of Bags</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Bags</TableHead>
+                <TableHead>Price/Bag</TableHead>
+                <TableHead>Total</TableHead>
                 <TableHead>Paid</TableHead>
                 <TableHead>Pending</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -156,6 +167,8 @@ export default function CustomersPage() {
                   </TableCell>
                   <TableCell>{customer.phone}</TableCell>
                   <TableCell>{customer.bags}</TableCell>
+                  <TableCell>₹{customer.pricePerBag.toFixed(2)}</TableCell>
+                  <TableCell>₹{customer.totalAmount.toFixed(2)}</TableCell>
                   <TableCell>₹{customer.paid.toFixed(2)}</TableCell>
                   <TableCell>₹{customer.pending.toFixed(2)}</TableCell>
                   <TableCell className="text-right space-x-2">
@@ -216,19 +229,34 @@ export default function CustomersPage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="bags"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Number of Bags</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="e.g., 5" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="bags"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Number of Bags</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="pricePerBag"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Price / Bag</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 25" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
@@ -237,7 +265,7 @@ export default function CustomersPage() {
                     <FormItem>
                       <FormLabel>Total Amount</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 125" {...field} />
+                        <Input type="number" placeholder="e.g., 125" {...field} disabled />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
