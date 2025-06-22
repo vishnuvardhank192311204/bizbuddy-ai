@@ -28,12 +28,7 @@ import {
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
-
-type RecentSale = {
-  name: string;
-  email: string;
-  amount: string;
-};
+import { Separator } from '@/components/ui/separator';
 
 type RecentTransaction = {
   name: string;
@@ -109,19 +104,41 @@ function DashboardSkeleton() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Recent Sales</CardTitle>
+                <CardTitle><Skeleton className="h-6 w-36" /></CardTitle>
+                <CardDescription><Skeleton className="h-4 w-48" /></CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-8">
-              {[...Array(5)].map((_, i) => (
-                 <div className="flex items-center gap-4" key={i}>
-                  <Skeleton className="h-9 w-9 rounded-full" />
-                  <div className="grid gap-1">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-20" />
-                  </div>
-                  <Skeleton className="h-5 w-16 ml-auto" />
+            <CardContent className="grid gap-6">
+                <div>
+                    <h3 className="text-sm font-medium mb-4 text-muted-foreground"><Skeleton className="h-4 w-40" /></h3>
+                    <div className="grid gap-4">
+                    {[...Array(2)].map((_, i) => (
+                        <div className="flex items-center gap-4" key={`pending-skel-${i}`}>
+                        <Skeleton className="hidden h-9 w-9 sm:flex rounded-full" />
+                        <div className="grid gap-1">
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-4 w-20" />
+                        </div>
+                        <Skeleton className="h-5 w-16 ml-auto" />
+                        </div>
+                    ))}
+                    </div>
                 </div>
-              ))}
+                <Separator />
+                <div>
+                    <h3 className="text-sm font-medium mb-4 text-muted-foreground"><Skeleton className="h-4 w-36" /></h3>
+                    <div className="grid gap-4">
+                    {[...Array(2)].map((_, i) => (
+                        <div className="flex items-center gap-4" key={`paid-skel-${i}`}>
+                        <Skeleton className="hidden h-9 w-9 sm:flex rounded-full" />
+                        <div className="grid gap-1">
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-4 w-20" />
+                        </div>
+                        <Skeleton className="h-5 w-16 ml-auto" />
+                        </div>
+                    ))}
+                    </div>
+                </div>
             </CardContent>
           </Card>
         </div>
@@ -166,11 +183,14 @@ export default function Home() {
     received: { value: `₹${totalReceived.toFixed(2)}`, percentage: `from ${totalCustomers} customers` },
   };
   
-  const recentSales: RecentSale[] = customers.slice(0, 5).map(c => ({
-    name: c.name,
-    email: c.phone,
-    amount: `+₹${c.paid.toFixed(2)}`,
-  }));
+  const topPendingCustomers = customers
+    .filter(c => c.pending > 0)
+    .sort((a, b) => b.pending - a.pending)
+    .slice(0, 3);
+  
+  const recentPaidCustomers = customers
+    .filter(c => c.paid > 0)
+    .slice(0, 3);
 
   const recentTransactions: RecentTransaction[] = customers.slice(0, 5).map(c => ({
       name: c.name,
@@ -277,22 +297,55 @@ export default function Home() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Recent Sales</CardTitle>
+              <CardTitle>Payment Overview</CardTitle>
+              <CardDescription>Summary of pending and received payments.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-8">
-              {recentSales.map((sale, index) => (
-                <div className="flex items-center gap-4" key={index}>
-                  <Avatar className="hidden h-9 w-9 sm:flex">
-                    <AvatarImage src={`https://placehold.co/40x40.png`} alt="Avatar" data-ai-hint="avatar person" />
-                    <AvatarFallback>{sale.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div className="grid gap-1">
-                    <p className="text-sm font-medium leading-none">{sale.name}</p>
-                    <p className="text-sm text-muted-foreground">{sale.email}</p>
-                  </div>
-                  <div className="ml-auto font-medium">{sale.amount}</div>
+            <CardContent className="grid gap-6">
+              <div>
+                <h3 className="text-sm font-medium mb-4 text-muted-foreground">Largest Pending Balances</h3>
+                <div className="grid gap-4">
+                  {topPendingCustomers.length > 0 ? (
+                    topPendingCustomers.map((customer) => (
+                      <div className="flex items-center gap-4" key={customer.id}>
+                        <Avatar className="hidden h-9 w-9 sm:flex">
+                          <AvatarImage src={`https://placehold.co/40x40.png`} alt="Avatar" data-ai-hint="avatar person"/>
+                          <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="grid gap-1">
+                          <p className="text-sm font-medium leading-none">{customer.name}</p>
+                          <p className="text-sm text-muted-foreground">{customer.phone}</p>
+                        </div>
+                        <div className="ml-auto font-medium text-destructive">-₹{customer.pending.toFixed(2)}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No pending payments.</p>
+                  )}
                 </div>
-              ))}
+              </div>
+              <Separator />
+              <div>
+                <h3 className="text-sm font-medium mb-4 text-muted-foreground">Recent Payments Received</h3>
+                <div className="grid gap-4">
+                  {recentPaidCustomers.length > 0 ? (
+                     recentPaidCustomers.map((customer) => (
+                      <div className="flex items-center gap-4" key={customer.id}>
+                        <Avatar className="hidden h-9 w-9 sm:flex">
+                          <AvatarImage src={`https://placehold.co/40x40.png`} alt="Avatar" data-ai-hint="avatar person"/>
+                          <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="grid gap-1">
+                          <p className="text-sm font-medium leading-none">{customer.name}</p>
+                          <p className="text-sm text-muted-foreground">{customer.phone}</p>
+                        </div>
+                        <div className="ml-auto font-medium text-primary">+₹{customer.paid.toFixed(2)}</div>
+                      </div>
+                    ))
+                  ) : (
+                     <p className="text-sm text-muted-foreground">No recent payments.</p>
+                  )}
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
