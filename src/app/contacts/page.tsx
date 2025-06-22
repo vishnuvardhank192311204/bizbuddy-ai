@@ -274,11 +274,11 @@ export default function CustomersPage() {
               <TableRow>
                 <TableHead>Customer</TableHead>
                 <TableHead>Contact</TableHead>
-                <TableHead>Bags</TableHead>
-                <TableHead>Price/Bag</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Paid</TableHead>
-                <TableHead>Pending</TableHead>
+                <TableHead className="text-center">Bags</TableHead>
+                <TableHead className="text-right">Price/Bag</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right">Paid</TableHead>
+                <TableHead className="text-right">Pending</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -289,11 +289,11 @@ export default function CustomersPage() {
                     <div className="font-medium">{customer.name}</div>
                   </TableCell>
                   <TableCell>{customer.phone}</TableCell>
-                  <TableCell>{customer.bags}</TableCell>
-                  <TableCell>{customer.pricePerBag.toFixed(2)}</TableCell>
-                  <TableCell>{customer.totalAmount.toFixed(2)}</TableCell>
-                  <TableCell>{customer.paid.toFixed(2)}</TableCell>
-                  <TableCell>{customer.pending.toFixed(2)}</TableCell>
+                  <TableCell className="text-center">{customer.bags}</TableCell>
+                  <TableCell className="text-right">{customer.pricePerBag.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">{customer.pending.toFixed(2)}</TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
                       <Receipt className="w-4 h-4" />
