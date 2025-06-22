@@ -4,7 +4,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Pencil, Receipt } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, Receipt, X } from 'lucide-react';
 import { Logo } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
@@ -74,7 +74,6 @@ export default function CustomersPage() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
-  const [billDialogOpen, setBillDialogOpen] = React.useState(false);
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -111,7 +110,6 @@ export default function CustomersPage() {
   
   const handleViewBillClick = (customer: Customer) => {
     setBillCustomer(customer);
-    setBillDialogOpen(true);
   };
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
@@ -141,6 +139,98 @@ export default function CustomersPage() {
 
   return (
     <>
+      {billCustomer && (
+        <Card className="mb-6">
+          <CardHeader className="flex flex-row items-start justify-between">
+            <div>
+              <CardTitle>Bill Receipt</CardTitle>
+              <CardDescription>
+                A copy of the bill for {billCustomer.name}.
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+                <Button variant="outline" onClick={() => window.print()}>Print</Button>
+                <Button variant="ghost" size="icon" onClick={() => setBillCustomer(null)}>
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Close</span>
+                </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+              <div className="relative isolate overflow-hidden border rounded-lg p-6">
+                <div className="absolute inset-0 -z-10 flex items-center justify-center">
+                  <Logo
+                    className="pointer-events-none h-64 w-64 opacity-20 text-foreground"
+                  />
+                </div>
+                <div className="space-y-6 text-sm">
+                  <div className="grid gap-4">
+                    <div>
+                      <h3 className="mb-2 text-lg font-bold">
+                        AHOBILESHWARA FOOD PRODUCTS
+                      </h3>
+                      <p className="text-muted-foreground">Periyapalayam</p>
+                      <p className="text-muted-foreground">Enambakkam rd,</p>
+                      <p className="text-muted-foreground">Chennai 601102.</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                        <div>
+                            <h4 className="font-semibold">Bill to:</h4>
+                            <p>{billCustomer.name}</p>
+                            <p>{billCustomer.phone}</p>
+                        </div>
+                        <div className="text-right">
+                            <h4 className="font-semibold">Date</h4>
+                            <p>{new Date().toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Description</TableHead>
+                        <TableHead className="text-center">Quantity</TableHead>
+                        <TableHead className="text-right">Unit Price</TableHead>
+                        <TableHead className="text-right">Total</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell>Bags</TableCell>
+                        <TableCell className="text-center">
+                          {billCustomer.bags}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          ₹{billCustomer.pricePerBag.toFixed(2)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          ₹{billCustomer.totalAmount.toFixed(2)}
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                  <div className="flex justify-end pt-4">
+                    <div className="w-full max-w-xs space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span>₹{billCustomer.totalAmount.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between font-semibold">
+                        <span>Amount Paid</span>
+                        <span>₹{billCustomer.paid.toFixed(2)}</span>
+                      </div>
+                      <div className="mt-2 flex justify-between border-t pt-2 text-lg font-bold text-primary">
+                        <span>Balance Due</span>
+                        <span>₹{billCustomer.pending.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
@@ -315,97 +405,6 @@ export default function CustomersPage() {
               </DialogFooter>
             </form>
           </Form>
-        </DialogContent>
-      </Dialog>
-      
-      <Dialog open={billDialogOpen} onOpenChange={setBillDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          {billCustomer && (
-            <>
-              <DialogHeader>
-                <DialogTitle>Bill Receipt</DialogTitle>
-                <DialogDescription>
-                  A copy of the bill for {billCustomer.name}.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="relative isolate overflow-hidden">
-                <div className="absolute inset-0 -z-10 flex items-center justify-center">
-                  <Logo
-                    className="pointer-events-none h-64 w-64 opacity-20 text-foreground"
-                  />
-                </div>
-                <div className="space-y-6 p-4 text-sm">
-                  <div className="grid gap-4">
-                    <div>
-                      <h3 className="mb-2 text-lg font-bold">
-                        AHOBILESHWARA FOOD PRODUCTS
-                      </h3>
-                      <p className="text-muted-foreground">Periyapalayam</p>
-                      <p className="text-muted-foreground">Enambakkam rd,</p>
-                      <p className="text-muted-foreground">Chennai 601102.</p>
-                    </div>
-                    <div className="grid grid-cols-2">
-                        <div>
-                            <h4 className="font-semibold">Bill to:</h4>
-                            <p>{billCustomer.name}</p>
-                            <p>{billCustomer.phone}</p>
-                        </div>
-                        <div className="text-right">
-                            <h4 className="font-semibold">Date</h4>
-                            <p>{new Date().toLocaleDateString()}</p>
-                        </div>
-                    </div>
-                  </div>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Description</TableHead>
-                        <TableHead className="text-center">Quantity</TableHead>
-                        <TableHead className="text-right">Unit Price</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      <TableRow>
-                        <TableCell>Bags</TableCell>
-                        <TableCell className="text-center">
-                          {billCustomer.bags}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          ₹{billCustomer.pricePerBag.toFixed(2)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          ₹{billCustomer.totalAmount.toFixed(2)}
-                        </TableCell>
-                      </TableRow>
-                    </TableBody>
-                  </Table>
-                  <div className="flex justify-end pt-4">
-                    <div className="w-full max-w-xs space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Subtotal</span>
-                        <span>₹{billCustomer.totalAmount.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between font-semibold">
-                        <span>Amount Paid</span>
-                        <span>₹{billCustomer.paid.toFixed(2)}</span>
-                      </div>
-                      <div className="mt-2 flex justify-between border-t pt-2 text-lg font-bold text-primary">
-                        <span>Balance Due</span>
-                        <span>₹{billCustomer.pending.toFixed(2)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setBillDialogOpen(false)}>
-                  Close
-                </Button>
-                <Button onClick={() => window.print()}>Print</Button>
-              </DialogFooter>
-            </>
-          )}
         </DialogContent>
       </Dialog>
     </>
