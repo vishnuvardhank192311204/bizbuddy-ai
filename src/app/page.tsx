@@ -6,7 +6,9 @@ import {
   ArrowUpRight,
   CreditCard,
   Users,
+  Loader2,
 } from 'lucide-react';
+import { getCustomers, type Customer } from '@/services/customerService';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -25,30 +27,86 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
-const recentSales = [
-    { name: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '+1,999.00', avatar: '/avatars/01.png' },
-    { name: 'Jackson Lee', email: 'jackson.lee@email.com', amount: '+39.00', avatar: '/avatars/02.png' },
-    { name: 'Isabella Nguyen', email: 'isabella.nguyen@email.com', amount: '+299.00', avatar: '/avatars/03.png' },
-    { name: 'William Kim', email: 'will@email.com', amount: '+99.00', avatar: '/avatars/04.png' },
-    { name: 'Sofia Davis', email: 'sofia.davis@email.com', amount: '+39.00', avatar: '/avatars/05.png' },
-];
+type RecentSale = {
+  name: string;
+  email: string;
+  amount: string;
+};
 
-const recentTransactions = [
-    { name: 'Liam Johnson', email: 'liam@example.com', amount: '250.00', date: '2023-06-23' },
-    { name: 'Olivia Smith', email: 'olivia@example.com', amount: '150.00', date: '2023-06-22' },
-    { name: 'Noah Williams', email: 'noah@example.com', amount: '350.00', date: '2023-06-21' },
-    { name: 'Emma Brown', email: 'emma@example.com', amount: '450.00', date: '2023-06-20' },
-    { name: 'Oliver Jones', email: 'oliver@example.com', amount: '550.00', date: '2023-06-19' },
-];
+type RecentTransaction = {
+  name: string;
+  email: string;
+  amount: string;
+  date: string;
+};
 
 export default function Home() {
-  const metrics = {
-    customers: { value: '1,254', percentage: '+15.2% from last month' },
-    payouts: { value: '8,421.50', percentage: '+8.1% from last month' },
-    pending: { value: '1,234.00', subtext: '12 pending' },
-    received: { value: '52,189.20', percentage: '+32.5% from last month' },
-  };
+  const [customers, setCustomers] = React.useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { toast } = useToast();
+
+  React.useEffect(() => {
+    async function fetchInitialData() {
+      setIsLoading(true);
+      try {
+        const fetchedCustomers = await getCustomers();
+        setCustomers(fetchedCustomers);
+      } catch (error) {
+        console.error("Error fetching initial data for dashboard:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to load dashboard data',
+          description: 'Could not fetch customer data. Please check your connection or Firebase setup.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchInitialData();
+  }, [toast]);
+
+  const metrics = React.useMemo(() => {
+    const totalCustomers = customers.length;
+    const totalReceived = customers.reduce((sum, c) => sum + c.paid, 0);
+    const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
+    const pendingCount = customers.filter(c => c.pending > 0).length;
+
+    return {
+      customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
+      payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
+      pending: { value: totalPending.toFixed(2), subtext: `${pendingCount} pending` },
+      received: { value: totalReceived.toFixed(2), percentage: `from ${totalCustomers} customers` },
+    };
+  }, [customers]);
+  
+  const recentSales: RecentSale[] = React.useMemo(() => 
+    customers.slice(0, 5).map(c => ({
+      name: c.name,
+      email: c.phone,
+      amount: `+${c.paid.toFixed(2)}`,
+    })),
+  [customers]);
+
+  const recentTransactions: RecentTransaction[] = React.useMemo(() =>
+    customers.slice(0, 5).map(c => ({
+        name: c.name,
+        email: c.phone,
+        amount: c.totalAmount.toFixed(2),
+        date: format(c.createdAt, 'yyyy-MM-dd'),
+    })),
+  [customers]);
+
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -114,7 +172,7 @@ export default function Home() {
                 <CardDescription>Recent transactions from your store.</CardDescription>
               </div>
               <Button asChild size="sm" className="ml-auto gap-1">
-                <Link href="#">
+                <Link href="/contacts">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>

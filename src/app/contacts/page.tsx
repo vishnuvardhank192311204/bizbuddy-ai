@@ -8,6 +8,16 @@ import { PlusCircle, Trash2, Pencil, Receipt, X, Loader2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { format } from 'date-fns';
 
+import {
+  getCustomers,
+  addCustomer,
+  updateCustomer,
+  deleteCustomer,
+  type Customer,
+  type CustomerData,
+  CustomerFormSchema,
+} from '@/services/customerService';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -51,29 +61,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useToast } from '@/hooks/use-toast';
 
-const FormSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters.'),
-  phone: z.string().min(10, 'Please enter a valid phone number.'),
-  bags: z.coerce.number().int().min(0, 'Number of bags must be a positive number.'),
-  pricePerBag: z.coerce.number().min(0, 'Price must be a positive number.'),
-  totalAmount: z.coerce.number().min(0, 'Total amount must be a positive number.'),
-  paid: z.coerce.number().min(0, 'Paid amount must be a positive number.'),
-  pending: z.coerce.number().min(0, 'Pending amount must be a positive number.'),
-});
-
-const CustomerSchema = FormSchema.extend({ id: z.string() });
-const CustomersArraySchema = z.array(CustomerSchema);
-
-type Customer = z.infer<typeof CustomerSchema>;
-
-const initialCustomers: Customer[] = [
-    { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, pricePerBag: 25, totalAmount: 125, paid: 100, pending: 25 },
-    { id: '2', name: 'Bob Williams', phone: '444-555-6666', bags: 2, pricePerBag: 25, totalAmount: 50, paid: 50, pending: 0 },
-    { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, pricePerBag: 20, totalAmount: 200, paid: 150, pending: 50 },
-];
-
-const defaultFormValues = {
+const defaultFormValues: CustomerData = {
   name: '',
   phone: '',
   bags: 0,
@@ -86,47 +76,39 @@ const defaultFormValues = {
 export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = React.useState<Customer | null>(null);
+  const { toast } = useToast();
 
-  const isInitialLoad = React.useRef(true);
-
-  React.useEffect(() => {
+  const fetchCustomers = React.useCallback(async () => {
+    setIsLoading(true);
     try {
-      const storedCustomers = localStorage.getItem('customers');
-      if (storedCustomers) {
-        const parsedCustomers = CustomersArraySchema.safeParse(JSON.parse(storedCustomers));
-        if (parsedCustomers.success) {
-          setCustomers(parsedCustomers.data);
-        } else {
-          console.error("Invalid customer data in localStorage, falling back to initial data.", parsedCustomers.error);
-          setCustomers(initialCustomers);
-        }
-      } else {
-        setCustomers(initialCustomers);
-      }
+      const fetchedCustomers = await getCustomers();
+      setCustomers(fetchedCustomers);
     } catch (error) {
-      console.error('Error loading customers from localStorage:', error);
-      setCustomers(initialCustomers);
+      console.error('Error fetching customers:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Failed to load customers',
+        description: 'Please check your connection or Firebase setup.',
+      });
     } finally {
       setIsLoading(false);
-      isInitialLoad.current = false;
     }
-  }, []);
+  }, [toast]);
 
   React.useEffect(() => {
-    if (!isInitialLoad.current) {
-      localStorage.setItem('customers', JSON.stringify(customers));
-    }
-  }, [customers]);
+    fetchCustomers();
+  }, [fetchCustomers]);
 
-  const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+  const form = useForm<CustomerData>({
+    resolver: zodResolver(CustomerFormSchema),
     defaultValues: defaultFormValues,
   });
-  
+
   const { watch, setValue } = form;
   const bags = watch('bags');
   const pricePerBag = watch('pricePerBag');
@@ -159,31 +141,47 @@ export default function CustomersPage() {
     setBillCustomer(customer);
   };
 
-  function onSubmit(data: z.infer<typeof FormSchema>) {
-    if (editingCustomer) {
-      setCustomers(
-        customers.map((c) =>
-          c.id === editingCustomer.id ? { ...c, ...data } : c
-        )
-      );
-    } else {
-      setCustomers([
-        ...customers,
-        {
-          id: new Date().toISOString(),
-          ...data,
-        },
-      ]);
+  async function onSubmit(data: CustomerData) {
+    setIsSubmitting(true);
+    try {
+      if (editingCustomer) {
+        await updateCustomer(editingCustomer.id, data);
+        toast({ title: 'Customer updated successfully' });
+      } else {
+        await addCustomer(data);
+        toast({ title: 'Customer added successfully' });
+      }
+      await fetchCustomers();
+      setDialogOpen(false);
+      setEditingCustomer(null);
+      form.reset(defaultFormValues);
+    } catch (error) {
+      console.error('Failed to save customer:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Failed to save customer',
+        description: 'An unexpected error occurred. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-    form.reset(defaultFormValues);
-    setDialogOpen(false);
-    setEditingCustomer(null);
   }
 
-  function handleDeleteConfirm() {
+  async function handleDeleteConfirm() {
     if (deletingCustomer) {
-      setCustomers(customers.filter((customer) => customer.id !== deletingCustomer.id));
-      setDeletingCustomer(null);
+      try {
+        await deleteCustomer(deletingCustomer.id);
+        toast({ title: 'Customer deleted' });
+        await fetchCustomers();
+        setDeletingCustomer(null);
+      } catch (error) {
+        console.error('Failed to delete customer:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to delete customer',
+          description: 'An unexpected error occurred. Please try again.',
+        });
+      }
     }
   }
 
@@ -210,7 +208,7 @@ export default function CustomersPage() {
               <div className="relative isolate overflow-hidden border rounded-lg p-6">
                 <div className="absolute inset-0 -z-10 flex items-center justify-center">
                   <Logo
-                    className="pointer-events-none h-96 w-96 opacity-20 text-foreground"
+                    className="pointer-events-none h-96 w-96 opacity-5 text-foreground"
                   />
                 </div>
                 <div className="space-y-6 text-sm">
@@ -344,9 +342,10 @@ export default function CustomersPage() {
                   ))}
                 </TableBody>
               </Table>
-              {customers.length === 0 && (
+              {customers.length === 0 && !isLoading && (
                   <div className="text-center py-12 text-muted-foreground">
-                      <p>No customers saved yet.</p>
+                      <p>No customers found.</p>
+                      <p className="text-sm">Please make sure your Firebase configuration is correct.</p>
                   </div>
               )}
             </>
@@ -460,7 +459,10 @@ export default function CustomersPage() {
                 />
               </div>
               <DialogFooter>
-                  <Button type="submit">{editingCustomer ? 'Save Changes' : 'Save Customer'}</Button>
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {editingCustomer ? 'Save Changes' : 'Save Customer'}
+                  </Button>
               </DialogFooter>
             </form>
           </Form>
