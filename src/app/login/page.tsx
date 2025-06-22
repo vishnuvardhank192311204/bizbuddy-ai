@@ -170,7 +170,6 @@ export default function LoginPage() {
                         <Input
                           placeholder="••••••"
                           {...field}
-                          className="text-center"
                           maxLength={6}
                           autoComplete="one-time-code"
                           inputMode="numeric"
