@@ -202,10 +202,10 @@ export default function CustomersPage() {
                           {billCustomer.bags}
                         </TableCell>
                         <TableCell className="text-right">
-                          ₹{billCustomer.pricePerBag.toFixed(2)}
+                          {'\u20B9'}{billCustomer.pricePerBag.toFixed(2)}
                         </TableCell>
                         <TableCell className="text-right">
-                          ₹{billCustomer.totalAmount.toFixed(2)}
+                          {'\u20B9'}{billCustomer.totalAmount.toFixed(2)}
                         </TableCell>
                       </TableRow>
                     </TableBody>
@@ -214,15 +214,15 @@ export default function CustomersPage() {
                     <div className="w-full max-w-xs space-y-2">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Subtotal</span>
-                        <span>₹{billCustomer.totalAmount.toFixed(2)}</span>
+                        <span>{'\u20B9'}{billCustomer.totalAmount.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between font-semibold">
                         <span>Amount Paid</span>
-                        <span>₹{billCustomer.paid.toFixed(2)}</span>
+                        <span>{'\u20B9'}{billCustomer.paid.toFixed(2)}</span>
                       </div>
                       <div className="mt-2 flex justify-between border-t pt-2 text-lg font-bold text-primary">
                         <span>Balance Due</span>
-                        <span>₹{billCustomer.pending.toFixed(2)}</span>
+                        <span>{'\u20B9'}{billCustomer.pending.toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
@@ -266,10 +266,10 @@ export default function CustomersPage() {
                   </TableCell>
                   <TableCell>{customer.phone}</TableCell>
                   <TableCell>{customer.bags}</TableCell>
-                  <TableCell>₹{customer.pricePerBag.toFixed(2)}</TableCell>
-                  <TableCell>₹{customer.totalAmount.toFixed(2)}</TableCell>
-                  <TableCell>₹{customer.paid.toFixed(2)}</TableCell>
-                  <TableCell>₹{customer.pending.toFixed(2)}</TableCell>
+                  <TableCell>{'\u20B9'}{customer.pricePerBag.toFixed(2)}</TableCell>
+                  <TableCell>{'\u20B9'}{customer.totalAmount.toFixed(2)}</TableCell>
+                  <TableCell>{'\u20B9'}{customer.paid.toFixed(2)}</TableCell>
+                  <TableCell>{'\u20B9'}{customer.pending.toFixed(2)}</TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
                       <Receipt className="w-4 h-4" />
