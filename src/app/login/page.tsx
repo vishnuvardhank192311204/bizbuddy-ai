@@ -172,7 +172,7 @@ export default function LoginPage() {
                           {...field}
                           maxLength={6}
                           autoComplete="one-time-code"
-                          inputMode="numeric"
+                          type="tel"
                         />
                       </FormControl>
                       <FormMessage />
