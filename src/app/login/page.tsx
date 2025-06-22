@@ -88,7 +88,7 @@ export default function LoginPage() {
                   <FormControl>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="e.g., admin" {...field} className="pl-9" />
+                      <Input placeholder="e.g., admin" {...field} className="pl-9" suppressHydrationWarning />
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -104,7 +104,7 @@ export default function LoginPage() {
                   <FormControl>
                     <div className="relative">
                       <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="e.g., password" type="password" {...field} className="pl-9" />
+                      <Input placeholder="e.g., password" type="password" {...field} className="pl-9" suppressHydrationWarning />
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -113,7 +113,7 @@ export default function LoginPage() {
             />
           </CardContent>
           <CardFooter>
-            <Button type="submit" disabled={isLoading} className="w-full">
+            <Button type="submit" disabled={isLoading} className="w-full" suppressHydrationWarning>
               {isLoading ? (
                 <Loader2 className="animate-spin" />
               ) : (
