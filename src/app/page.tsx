@@ -28,27 +28,27 @@ import {
 } from '@/components/ui/table';
 
 const recentSales = [
-    { name: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '+\u20B91,999.00', avatar: '/avatars/01.png' },
-    { name: 'Jackson Lee', email: 'jackson.lee@email.com', amount: '+\u20B939.00', avatar: '/avatars/02.png' },
-    { name: 'Isabella Nguyen', email: 'isabella.nguyen@email.com', amount: '+\u20B9299.00', avatar: '/avatars/03.png' },
-    { name: 'William Kim', email: 'will@email.com', amount: '+\u20B999.00', avatar: '/avatars/04.png' },
-    { name: 'Sofia Davis', email: 'sofia.davis@email.com', amount: '+\u20B939.00', avatar: '/avatars/05.png' },
+    { name: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '+₹1,999.00', avatar: '/avatars/01.png' },
+    { name: 'Jackson Lee', email: 'jackson.lee@email.com', amount: '+₹39.00', avatar: '/avatars/02.png' },
+    { name: 'Isabella Nguyen', email: 'isabella.nguyen@email.com', amount: '+₹299.00', avatar: '/avatars/03.png' },
+    { name: 'William Kim', email: 'will@email.com', amount: '+₹99.00', avatar: '/avatars/04.png' },
+    { name: 'Sofia Davis', email: 'sofia.davis@email.com', amount: '+₹39.00', avatar: '/avatars/05.png' },
 ];
 
 const recentTransactions = [
-    { name: 'Liam Johnson', email: 'liam@example.com', amount: '\u20B9250.00', date: '2023-06-23' },
-    { name: 'Olivia Smith', email: 'olivia@example.com', amount: '\u20B9150.00', date: '2023-06-22' },
-    { name: 'Noah Williams', email: 'noah@example.com', amount: '\u20B9350.00', date: '2023-06-21' },
-    { name: 'Emma Brown', email: 'emma@example.com', amount: '\u20B9450.00', date: '2023-06-20' },
-    { name: 'Oliver Jones', email: 'oliver@example.com', amount: '\u20B9550.00', date: '2023-06-19' },
+    { name: 'Liam Johnson', email: 'liam@example.com', amount: '₹250.00', date: '2023-06-23' },
+    { name: 'Olivia Smith', email: 'olivia@example.com', amount: '₹150.00', date: '2023-06-22' },
+    { name: 'Noah Williams', email: 'noah@example.com', amount: '₹350.00', date: '2023-06-21' },
+    { name: 'Emma Brown', email: 'emma@example.com', amount: '₹450.00', date: '2023-06-20' },
+    { name: 'Oliver Jones', email: 'oliver@example.com', amount: '₹550.00', date: '2023-06-19' },
 ];
 
 export default function Home() {
   const metrics = {
     customers: { value: '1,254', percentage: '+15.2% from last month' },
-    payouts: { value: '\u20B98,421.50', percentage: '+8.1% from last month' },
-    pending: { value: '\u20B91,234.00', subtext: '12 pending' },
-    received: { value: '\u20B952,189.20', percentage: '+32.5% from last month' },
+    payouts: { value: '₹8,421.50', percentage: '+8.1% from last month' },
+    pending: { value: '₹1,234.00', subtext: '12 pending' },
+    received: { value: '₹52,189.20', percentage: '+32.5% from last month' },
   };
 
   return (
