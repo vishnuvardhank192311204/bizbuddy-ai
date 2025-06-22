@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Pencil, Receipt } from 'lucide-react';
+import { Logo } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -329,11 +330,8 @@ export default function CustomersPage() {
               </DialogHeader>
               <div className="relative isolate overflow-hidden">
                 <div className="absolute inset-0 -z-10 flex items-center justify-center">
-                  <img
-                    src="https://placehold.co/256x256.png"
-                    alt="Watermark"
-                    className="pointer-events-none h-64 w-64 opacity-5"
-                    data-ai-hint="flour wheat"
+                  <Logo
+                    className="pointer-events-none h-64 w-64 opacity-5 text-foreground"
                   />
                 </div>
                 <div className="space-y-6 p-4 text-sm">
