@@ -23,6 +23,9 @@ import {
   BrainCircuit,
   LogIn,
   LayoutDashboard,
+  Banknote,
+  Hourglass,
+  TrendingUp,
 } from 'lucide-react';
 import { Logo } from './icons';
 
@@ -33,6 +36,9 @@ const menuItems = [
   { href: '/mission-statement-crafter', label: 'Mission Statement Crafter', icon: FileText },
   { href: '/important-dates', label: 'Important Dates', icon: CalendarClock },
   { href: '/contacts', label: 'Customers', icon: Users },
+  { href: '/payouts', label: 'Payouts', icon: Banknote },
+  { href: '/pending-payments', label: 'Pending Payments', icon: Hourglass },
+  { href: '/received-amount', label: 'Received Amount', icon: TrendingUp },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
