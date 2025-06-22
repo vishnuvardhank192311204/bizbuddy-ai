@@ -71,10 +71,34 @@ const defaultFormValues = {
 };
 
 export default function CustomersPage() {
-  const [customers, setCustomers] = React.useState<Customer[]>(initialCustomers);
+  const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
+
+  // Load state from localStorage on component mount
+  React.useEffect(() => {
+    try {
+      const storedCustomers = localStorage.getItem('customers');
+      if (storedCustomers) {
+        setCustomers(JSON.parse(storedCustomers));
+      } else {
+        // If no data in localStorage, use initial data
+        setCustomers(initialCustomers);
+      }
+    } catch (error) {
+      console.error('Error loading customers from localStorage:', error);
+      setCustomers(initialCustomers); // Fallback to initial data on error
+    }
+  }, []);
+
+  // Save state to localStorage whenever customers change
+  React.useEffect(() => {
+    // We don't save the initial empty array state during server rendering
+    if (customers.length > 0) {
+      localStorage.setItem('customers', JSON.stringify(customers));
+    }
+  }, [customers]);
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
