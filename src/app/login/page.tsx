@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, User, Phone, KeyRound } from 'lucide-react';
+import { Loader2, User, Phone } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -167,17 +167,14 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel>One-Time Password</FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input
-                            placeholder="_ _ _ _ _ _"
-                            {...field}
-                            className="pl-9 tracking-[0.5em] text-center"
-                            maxLength={6}
-                            autoComplete="one-time-code"
-                            inputMode="numeric"
-                          />
-                        </div>
+                        <Input
+                          placeholder="••••••"
+                          {...field}
+                          className="text-center tracking-[0.5em]"
+                          maxLength={6}
+                          autoComplete="one-time-code"
+                          inputMode="numeric"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
