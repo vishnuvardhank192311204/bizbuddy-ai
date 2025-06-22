@@ -130,14 +130,28 @@ export default function PayoutsPage() {
     try {
       if (editingPayout) {
         await updatePayout(editingPayout.id, data);
+        setPayouts((prev) => {
+          const updated = prev.map((p) =>
+            p.id === editingPayout.id ? { ...p, ...data } : p
+          );
+          return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
+        });
         toast({ title: 'Payout updated successfully' });
       } else {
-        await addPayout(data);
+        const newId = await addPayout(data);
+        const newPayout: Payout = {
+          id: newId,
+          ...data,
+        };
+        setPayouts((prev) => {
+            const updated = [newPayout, ...prev];
+            return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
+        });
         toast({ title: 'Payout added successfully' });
       }
-      await fetchPayouts();
       setDialogOpen(false);
       setEditingPayout(null);
+      form.reset(defaultFormValues);
     } catch (error) {
       console.error('Failed to save payout:', error);
       toast({
@@ -145,6 +159,7 @@ export default function PayoutsPage() {
         title: 'Failed to save payout',
         description: 'An unexpected error occurred. Please try again.',
       });
+      fetchPayouts();
     } finally {
       setIsSubmitting(false);
     }
@@ -154,8 +169,8 @@ export default function PayoutsPage() {
     if (deletingPayout) {
       try {
         await deletePayout(deletingPayout.id);
+        setPayouts((prev) => prev.filter((p) => p.id !== deletingPayout.id));
         toast({ title: 'Payout deleted' });
-        await fetchPayouts();
         setDeletingPayout(null);
       } catch (error) {
         console.error('Failed to delete payout:', error);
@@ -164,6 +179,7 @@ export default function PayoutsPage() {
           title: 'Failed to delete payout',
           description: 'An unexpected error occurred. Please try again.',
         });
+        fetchPayouts();
       }
     }
   }

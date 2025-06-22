@@ -146,12 +146,20 @@ export default function CustomersPage() {
     try {
       if (editingCustomer) {
         await updateCustomer(editingCustomer.id, data);
+        setCustomers((prev) =>
+          prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...data } : c))
+        );
         toast({ title: 'Customer updated successfully' });
       } else {
-        await addCustomer(data);
+        const newId = await addCustomer(data);
+        const newCustomer: Customer = {
+          id: newId,
+          ...data,
+          createdAt: new Date(),
+        };
+        setCustomers((prev) => [newCustomer, ...prev]);
         toast({ title: 'Customer added successfully' });
       }
-      await fetchCustomers();
       setDialogOpen(false);
       setEditingCustomer(null);
       form.reset(defaultFormValues);
@@ -162,6 +170,8 @@ export default function CustomersPage() {
         title: 'Failed to save customer',
         description: 'An unexpected error occurred. Please try again.',
       });
+      // Re-fetch to sync with the database on error
+      fetchCustomers();
     } finally {
       setIsSubmitting(false);
     }
@@ -171,8 +181,8 @@ export default function CustomersPage() {
     if (deletingCustomer) {
       try {
         await deleteCustomer(deletingCustomer.id);
+        setCustomers((prev) => prev.filter((c) => c.id !== deletingCustomer.id));
         toast({ title: 'Customer deleted' });
-        await fetchCustomers();
         setDeletingCustomer(null);
       } catch (error) {
         console.error('Failed to delete customer:', error);
@@ -181,6 +191,8 @@ export default function CustomersPage() {
           title: 'Failed to delete customer',
           description: 'An unexpected error occurred. Please try again.',
         });
+        // Re-fetch to sync with the database on error
+        fetchCustomers();
       }
     }
   }
