@@ -4,7 +4,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Pencil } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, Receipt } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -72,6 +72,8 @@ export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<Customer[]>(initialCustomers);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
+  const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
+  const [billDialogOpen, setBillDialogOpen] = React.useState(false);
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -104,6 +106,11 @@ export default function CustomersPage() {
     setEditingCustomer(customer);
     form.reset(customer);
     setDialogOpen(true);
+  };
+  
+  const handleViewBillClick = (customer: Customer) => {
+    setBillCustomer(customer);
+    setBillDialogOpen(true);
   };
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
@@ -172,6 +179,10 @@ export default function CustomersPage() {
                   <TableCell>₹{customer.paid.toFixed(2)}</TableCell>
                   <TableCell>₹{customer.pending.toFixed(2)}</TableCell>
                   <TableCell className="text-right space-x-2">
+                    <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
+                      <Receipt className="w-4 h-4" />
+                      <span className="sr-only">View Bill</span>
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => handleEditClick(customer)}>
                       <Pencil className="w-4 h-4" />
                       <span className="sr-only">Edit</span>
@@ -303,6 +314,80 @@ export default function CustomersPage() {
               </DialogFooter>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={billDialogOpen} onOpenChange={setBillDialogOpen}>
+        <DialogContent className="sm:max-w-lg">
+          {billCustomer && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Bill Receipt</DialogTitle>
+                <DialogDescription>
+                  A copy of the bill for {billCustomer.name}.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6 text-sm">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-bold text-lg">BizBuddy AI</h3>
+                    <p className="text-muted-foreground">123 Business Lane</p>
+                    <p className="text-muted-foreground">Businesstown, BS 54321</p>
+                  </div>
+                  <div className="text-right">
+                    <h4 className="font-semibold">Bill to:</h4>
+                    <p>{billCustomer.name}</p>
+                    <p>{billCustomer.phone}</p>
+                    <p>Date: {new Date().toLocaleDateString()}</p>
+                  </div>
+                </div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Description</TableHead>
+                      <TableHead className="text-center">Quantity</TableHead>
+                      <TableHead className="text-right">Unit Price</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell>Bags</TableCell>
+                      <TableCell className="text-center">{billCustomer.bags}</TableCell>
+                      <TableCell className="text-right">
+                        ₹{billCustomer.pricePerBag.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        ₹{billCustomer.totalAmount.toFixed(2)}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+                <div className="flex justify-end pt-4">
+                  <div className="w-full max-w-xs space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span>₹{billCustomer.totalAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between font-semibold">
+                      <span>Amount Paid</span>
+                      <span>₹{billCustomer.paid.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-lg text-primary border-t pt-2 mt-2">
+                      <span>Balance Due</span>
+                      <span>₹{billCustomer.pending.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setBillDialogOpen(false)}>
+                  Close
+                </Button>
+                <Button onClick={() => window.print()}>Print</Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </>
