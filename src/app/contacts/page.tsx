@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Pencil, Receipt } from 'lucide-react';
-import { Logo } from '@/components/icons';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -328,58 +327,71 @@ export default function CustomersPage() {
                   A copy of the bill for {billCustomer.name}.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-6 text-sm">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Logo className="h-8 w-8 text-primary" />
-                      <h3 className="font-bold text-lg">AHOBILESHWARA FOOD PRODUCT</h3>
-                    </div>
-                    <p className="text-muted-foreground">123 Business Lane</p>
-                    <p className="text-muted-foreground">Businesstown, BS 54321</p>
-                  </div>
-                  <div className="text-right">
-                    <h4 className="font-semibold">Bill to:</h4>
-                    <p>{billCustomer.name}</p>
-                    <p>{billCustomer.phone}</p>
-                    <p>Date: {new Date().toLocaleDateString()}</p>
-                  </div>
+              <div className="relative isolate overflow-hidden">
+                <div className="absolute inset-0 -z-10 flex items-center justify-center">
+                  <img
+                    src="https://placehold.co/256x256.png"
+                    alt="Watermark"
+                    className="pointer-events-none h-64 w-64 opacity-5"
+                    data-ai-hint="flour wheat"
+                  />
                 </div>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Description</TableHead>
-                      <TableHead className="text-center">Quantity</TableHead>
-                      <TableHead className="text-right">Unit Price</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <TableRow>
-                      <TableCell>Bags</TableCell>
-                      <TableCell className="text-center">{billCustomer.bags}</TableCell>
-                      <TableCell className="text-right">
-                        ₹{billCustomer.pricePerBag.toFixed(2)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        ₹{billCustomer.totalAmount.toFixed(2)}
-                      </TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-                <div className="flex justify-end pt-4">
-                  <div className="w-full max-w-xs space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Subtotal</span>
-                      <span>₹{billCustomer.totalAmount.toFixed(2)}</span>
+                <div className="space-y-6 p-4 text-sm">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="mb-2 text-lg font-bold">
+                        AHOBILESHWARA FOOD PRODUCT
+                      </h3>
+                      <p className="text-muted-foreground">123 Business Lane</p>
+                      <p className="text-muted-foreground">
+                        Businesstown, BS 54321
+                      </p>
                     </div>
-                    <div className="flex justify-between font-semibold">
-                      <span>Amount Paid</span>
-                      <span>₹{billCustomer.paid.toFixed(2)}</span>
+                    <div className="text-right">
+                      <h4 className="font-semibold">Bill to:</h4>
+                      <p>{billCustomer.name}</p>
+                      <p>{billCustomer.phone}</p>
+                      <p>Date: {new Date().toLocaleDateString()}</p>
                     </div>
-                    <div className="flex justify-between font-bold text-lg text-primary border-t pt-2 mt-2">
-                      <span>Balance Due</span>
-                      <span>₹{billCustomer.pending.toFixed(2)}</span>
+                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Description</TableHead>
+                        <TableHead className="text-center">Quantity</TableHead>
+                        <TableHead className="text-right">Unit Price</TableHead>
+                        <TableHead className="text-right">Total</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell>Bags</TableCell>
+                        <TableCell className="text-center">
+                          {billCustomer.bags}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          ₹{billCustomer.pricePerBag.toFixed(2)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          ₹{billCustomer.totalAmount.toFixed(2)}
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                  <div className="flex justify-end pt-4">
+                    <div className="w-full max-w-xs space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span>₹{billCustomer.totalAmount.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between font-semibold">
+                        <span>Amount Paid</span>
+                        <span>₹{billCustomer.paid.toFixed(2)}</span>
+                      </div>
+                      <div className="mt-2 flex justify-between border-t pt-2 text-lg font-bold text-primary">
+                        <span>Balance Due</span>
+                        <span>₹{billCustomer.pending.toFixed(2)}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
