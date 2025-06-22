@@ -5,7 +5,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'BizBuddy AI',
+  title: 'AHOBILESHWARA FOOD PRODUCT',
   description: 'Your AI-powered business assistant',
 };
 

@@ -333,7 +333,7 @@ export default function CustomersPage() {
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <Logo className="h-8 w-8 text-primary" />
-                      <h3 className="font-bold text-lg">BizBuddy AI</h3>
+                      <h3 className="font-bold text-lg">AHOBILESHWARA FOOD PRODUCT</h3>
                     </div>
                     <p className="text-muted-foreground">123 Business Lane</p>
                     <p className="text-muted-foreground">Businesstown, BS 54321</p>
