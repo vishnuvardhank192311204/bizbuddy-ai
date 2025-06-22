@@ -335,7 +335,7 @@ export default function CustomersPage() {
                   />
                 </div>
                 <div className="space-y-6 p-4 text-sm">
-                  <div className="flex items-start justify-between">
+                  <div className="grid gap-4">
                     <div>
                       <h3 className="mb-2 text-lg font-bold">
                         AHOBILESHWARA FOOD PRODUCTS
@@ -344,11 +344,16 @@ export default function CustomersPage() {
                       <p className="text-muted-foreground">Enambakkam rd,</p>
                       <p className="text-muted-foreground">Chennai 601102.</p>
                     </div>
-                    <div className="text-right">
-                      <h4 className="font-semibold">Bill to:</h4>
-                      <p>{billCustomer.name}</p>
-                      <p>{billCustomer.phone}</p>
-                      <p>Date: {new Date().toLocaleDateString()}</p>
+                    <div className="grid grid-cols-2">
+                        <div>
+                            <h4 className="font-semibold">Bill to:</h4>
+                            <p>{billCustomer.name}</p>
+                            <p>{billCustomer.phone}</p>
+                        </div>
+                        <div className="text-right">
+                            <h4 className="font-semibold">Date</h4>
+                            <p>{new Date().toLocaleDateString()}</p>
+                        </div>
                     </div>
                   </div>
                   <Table>
