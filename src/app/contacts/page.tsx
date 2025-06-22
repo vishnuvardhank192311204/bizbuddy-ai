@@ -4,7 +4,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Pencil, Receipt, X } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, Receipt, X, Loader2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { format } from 'date-fns';
 
@@ -17,6 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Form,
   FormControl,
@@ -52,7 +62,10 @@ const FormSchema = z.object({
   pending: z.coerce.number().min(0, 'Pending amount must be a positive number.'),
 });
 
-type Customer = { id: string } & z.infer<typeof FormSchema>;
+const CustomerSchema = FormSchema.extend({ id: z.string() });
+const CustomersArraySchema = z.array(CustomerSchema);
+
+type Customer = z.infer<typeof CustomerSchema>;
 
 const initialCustomers: Customer[] = [
     { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, pricePerBag: 25, totalAmount: 125, paid: 100, pending: 25 },
@@ -72,30 +85,39 @@ const defaultFormValues = {
 
 export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = React.useState<Customer | null>(null);
 
-  // Load state from localStorage on component mount
+  const isInitialLoad = React.useRef(true);
+
   React.useEffect(() => {
     try {
       const storedCustomers = localStorage.getItem('customers');
       if (storedCustomers) {
-        setCustomers(JSON.parse(storedCustomers));
+        const parsedCustomers = CustomersArraySchema.safeParse(JSON.parse(storedCustomers));
+        if (parsedCustomers.success) {
+          setCustomers(parsedCustomers.data);
+        } else {
+          console.error("Invalid customer data in localStorage, falling back to initial data.", parsedCustomers.error);
+          setCustomers(initialCustomers);
+        }
       } else {
-        // If no data in localStorage, use initial data
         setCustomers(initialCustomers);
       }
     } catch (error) {
       console.error('Error loading customers from localStorage:', error);
-      setCustomers(initialCustomers); // Fallback to initial data on error
+      setCustomers(initialCustomers);
+    } finally {
+      setIsLoading(false);
+      isInitialLoad.current = false;
     }
   }, []);
 
-  // Save state to localStorage whenever customers change
   React.useEffect(() => {
-    // We don't save the initial empty array state during server rendering
-    if (customers.length > 0) {
+    if (!isInitialLoad.current) {
       localStorage.setItem('customers', JSON.stringify(customers));
     }
   }, [customers]);
@@ -140,8 +162,8 @@ export default function CustomersPage() {
   function onSubmit(data: z.infer<typeof FormSchema>) {
     if (editingCustomer) {
       setCustomers(
-        customers.map((customer) =>
-          customer.id === editingCustomer.id ? { ...customer, ...data } : customer
+        customers.map((c) =>
+          c.id === editingCustomer.id ? { ...c, ...data } : c
         )
       );
     } else {
@@ -158,8 +180,11 @@ export default function CustomersPage() {
     setEditingCustomer(null);
   }
 
-  function deleteCustomer(id: string) {
-    setCustomers(customers.filter((customer) => customer.id !== id));
+  function handleDeleteConfirm() {
+    if (deletingCustomer) {
+      setCustomers(customers.filter((customer) => customer.id !== deletingCustomer.id));
+      setDeletingCustomer(null);
+    }
   }
 
   return (
@@ -269,53 +294,62 @@ export default function CustomersPage() {
           </Button>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead className="text-center">Bags</TableHead>
-                <TableHead className="text-right">Price/Bag</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Paid</TableHead>
-                <TableHead className="text-right">Pending</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {customers.map((customer) => (
-                <TableRow key={customer.id}>
-                  <TableCell>
-                    <div className="font-medium">{customer.name}</div>
-                  </TableCell>
-                  <TableCell>{customer.phone}</TableCell>
-                  <TableCell className="text-center">{customer.bags}</TableCell>
-                  <TableCell className="text-right">{customer.pricePerBag.toFixed(2)}</TableCell>
-                  <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
-                  <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
-                  <TableCell className="text-right">{customer.pending.toFixed(2)}</TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
-                      <Receipt className="w-4 h-4" />
-                      <span className="sr-only">View Bill</span>
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleEditClick(customer)}>
-                      <Pencil className="w-4 h-4" />
-                      <span className="sr-only">Edit</span>
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => deleteCustomer(customer.id)}>
-                      <Trash2 className="w-4 h-4" />
-                      <span className="sr-only">Delete</span>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          {customers.length === 0 && (
-              <div className="text-center py-12 text-muted-foreground">
-                  <p>No customers saved yet.</p>
-              </div>
+          {isLoading ? (
+             <div className="flex items-center justify-center py-24 text-muted-foreground">
+              <Loader2 className="w-8 h-8 animate-spin mr-3" />
+              <span>Loading customers...</span>
+            </div>
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead className="text-center">Bags</TableHead>
+                    <TableHead className="text-right">Price/Bag</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">Paid</TableHead>
+                    <TableHead className="text-right">Pending</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {customers.map((customer) => (
+                    <TableRow key={customer.id}>
+                      <TableCell>
+                        <div className="font-medium">{customer.name}</div>
+                      </TableCell>
+                      <TableCell>{customer.phone}</TableCell>
+                      <TableCell className="text-center">{customer.bags}</TableCell>
+                      <TableCell className="text-right">{customer.pricePerBag.toFixed(2)}</TableCell>
+                      <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
+                      <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
+                      <TableCell className="text-right">{customer.pending.toFixed(2)}</TableCell>
+                      <TableCell className="text-right space-x-2">
+                        <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
+                          <Receipt className="w-4 h-4" />
+                          <span className="sr-only">View Bill</span>
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(customer)}>
+                          <Pencil className="w-4 h-4" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => setDeletingCustomer(customer)}>
+                          <Trash2 className="w-4 h-4" />
+                          <span className="sr-only">Delete</span>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {customers.length === 0 && (
+                  <div className="text-center py-12 text-muted-foreground">
+                      <p>No customers saved yet.</p>
+                  </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
@@ -432,6 +466,27 @@ export default function CustomersPage() {
           </Form>
         </DialogContent>
       </Dialog>
+      
+      <AlertDialog open={!!deletingCustomer} onOpenChange={(open) => !open && setDeletingCustomer(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the
+              customer record for {deletingCustomer?.name}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setDeletingCustomer(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleDeleteConfirm}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
