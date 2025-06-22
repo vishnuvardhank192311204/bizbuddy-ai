@@ -38,7 +38,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   if (pathname === '/login') {
-    return <main className="bg-muted/40">{children}</main>;
+    return <main className="flex items-center justify-center min-h-screen bg-muted/40">{children}</main>;
   }
 
   const getCurrentPageTitle = () => {
