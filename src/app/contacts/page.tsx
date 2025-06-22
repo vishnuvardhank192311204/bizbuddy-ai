@@ -4,7 +4,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2, FileText } from 'lucide-react';
+import { PlusCircle, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,34 +40,35 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useToast } from '@/hooks/use-toast';
 
 const FormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
-  email: z.string().email('Please enter a valid email address.'),
   phone: z.string().min(10, 'Please enter a valid phone number.'),
+  bags: z.coerce.number().int().min(0, 'Number of bags must be a positive number.'),
+  paid: z.coerce.number().min(0, 'Paid amount must be a positive number.'),
+  pending: z.coerce.number().min(0, 'Pending amount must be a positive number.'),
 });
 
 type Customer = { id: string } & z.infer<typeof FormSchema>;
 
 const initialCustomers: Customer[] = [
-    { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', phone: '111-222-3333' },
-    { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', phone: '444-555-6666' },
-    { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', phone: '777-888-9999' },
+    { id: '1', name: 'Alice Johnson', phone: '111-222-3333', bags: 5, paid: 100, pending: 25 },
+    { id: '2', name: 'Bob Williams', phone: '444-555-6666', bags: 2, paid: 50, pending: 0 },
+    { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, paid: 150, pending: 50 },
 ];
 
 export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<Customer[]>(initialCustomers);
   const [open, setOpen] = React.useState(false);
-  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       name: '',
-      email: '',
       phone: '',
+      bags: 0,
+      paid: 0,
+      pending: 0,
     },
   });
 
@@ -85,13 +86,6 @@ export default function CustomersPage() {
 
   function deleteCustomer(id: string) {
     setCustomers(customers.filter((customer) => customer.id !== id));
-  }
-  
-  function viewReceipt(customerName: string) {
-    toast({
-      title: 'Action Triggered',
-      description: `Viewing bill receipt for ${customerName}.`,
-    });
   }
 
   return (
@@ -113,7 +107,7 @@ export default function CustomersPage() {
             <DialogHeader>
               <DialogTitle>Add a New Customer</DialogTitle>
               <DialogDescription>
-                Save contact information for a new customer.
+                Save contact and payment information for a new customer.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -133,19 +127,6 @@ export default function CustomersPage() {
                 />
                 <FormField
                   control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., alice@example.com" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
@@ -157,6 +138,47 @@ export default function CustomersPage() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="bags"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Number of Bags</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="paid"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Paid Amount</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="e.g., 100" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="pending"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Pending Amount</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="e.g., 25" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                  <DialogFooter>
                     <Button type="submit">Save Customer</Button>
                 </DialogFooter>
@@ -171,6 +193,9 @@ export default function CustomersPage() {
             <TableRow>
               <TableHead>Customer</TableHead>
               <TableHead>Contact Number</TableHead>
+              <TableHead>No. of Bags</TableHead>
+              <TableHead>Paid</TableHead>
+              <TableHead>Pending</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -178,21 +203,13 @@ export default function CustomersPage() {
             {customers.map((customer) => (
               <TableRow key={customer.id}>
                 <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar>
-                        <AvatarFallback>{customer.name.charAt(0).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <div className="font-medium">{customer.name}</div>
-                        <div className="text-sm text-muted-foreground">{customer.email}</div>
-                    </div>
-                  </div>
+                  <div className="font-medium">{customer.name}</div>
                 </TableCell>
                 <TableCell>{customer.phone}</TableCell>
+                <TableCell>{customer.bags}</TableCell>
+                <TableCell>${customer.paid.toFixed(2)}</TableCell>
+                <TableCell>${customer.pending.toFixed(2)}</TableCell>
                 <TableCell className="text-right space-x-2">
-                  <Button variant="outline" size="sm" onClick={() => viewReceipt(customer.name)}>
-                    <FileText className="w-4 h-4" />
-                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => deleteCustomer(customer.id)}>
                     <Trash2 className="w-4 h-4" />
                     <span className="sr-only">Delete</span>
