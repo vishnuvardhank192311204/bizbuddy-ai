@@ -4,7 +4,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, FileText } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -41,25 +41,26 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useToast } from '@/hooks/use-toast';
 
 const FormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Please enter a valid email address.'),
-  phone: z.string().optional(),
-  company: z.string().min(2, 'Company must be at least 2 characters.'),
+  phone: z.string().min(10, 'Please enter a valid phone number.'),
 });
 
-type Contact = { id: string } & z.infer<typeof FormSchema>;
+type Customer = { id: string } & z.infer<typeof FormSchema>;
 
-const initialContacts: Contact[] = [
-    { id: '1', name: 'John Doe', email: 'john.d@acmeinc.com', phone: '123-456-7890', company: 'Acme Inc.' },
-    { id: '2', name: 'Jane Smith', email: 'jane.s@globex.co', phone: '098-765-4321', company: 'Globex Corporation' },
-    { id: '3', name: 'Sam Wilson', email: 'sam.w@stark.io', phone: '555-123-4567', company: 'Stark Industries' },
+const initialCustomers: Customer[] = [
+    { id: '1', name: 'Alice Johnson', email: 'alice.j@example.com', phone: '111-222-3333' },
+    { id: '2', name: 'Bob Williams', email: 'bob.w@example.com', phone: '444-555-6666' },
+    { id: '3', name: 'Charlie Brown', email: 'charlie.b@example.com', phone: '777-888-9999' },
 ];
 
-export default function ContactsPage() {
-  const [contacts, setContacts] = React.useState<Contact[]>(initialContacts);
+export default function CustomersPage() {
+  const [customers, setCustomers] = React.useState<Customer[]>(initialCustomers);
   const [open, setOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -67,13 +68,12 @@ export default function ContactsPage() {
       name: '',
       email: '',
       phone: '',
-      company: '',
     },
   });
 
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    setContacts([
-      ...contacts,
+    setCustomers([
+      ...customers,
       {
         id: new Date().toISOString(),
         ...data,
@@ -83,30 +83,37 @@ export default function ContactsPage() {
     setOpen(false);
   }
 
-  function deleteContact(id: string) {
-    setContacts(contacts.filter((contact) => contact.id !== id));
+  function deleteCustomer(id: string) {
+    setCustomers(customers.filter((customer) => customer.id !== id));
   }
   
+  function viewReceipt(customerName: string) {
+    toast({
+      title: 'Action Triggered',
+      description: `Viewing bill receipt for ${customerName}.`,
+    });
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Contact Management</CardTitle>
+          <CardTitle>Customer Management</CardTitle>
           <CardDescription>
-            Manage contacts for your business partners and vendors.
+            View, add, and manage your customers.
           </CardDescription>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button>
-              <PlusCircle className="mr-2" /> Add Contact
+              <PlusCircle className="mr-2" /> Add Customer
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add a New Contact</DialogTitle>
+              <DialogTitle>Add a New Customer</DialogTitle>
               <DialogDescription>
-                Save contact information for a new partner or vendor.
+                Save contact information for a new customer.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -118,7 +125,7 @@ export default function ContactsPage() {
                     <FormItem>
                       <FormLabel>Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., John Doe" {...field} />
+                        <Input placeholder="e.g., Alice Johnson" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -131,7 +138,7 @@ export default function ContactsPage() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., john@example.com" {...field} />
+                        <Input placeholder="e.g., alice@example.com" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -142,29 +149,16 @@ export default function ContactsPage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone (Optional)</FormLabel>
+                      <FormLabel>Phone Number</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., 123-456-7890" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="company"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Company</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Acme Inc." {...field} />
+                        <Input placeholder="e.g., 111-222-3333" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                  <DialogFooter>
-                    <Button type="submit">Save Contact</Button>
+                    <Button type="submit">Save Customer</Button>
                 </DialogFooter>
               </form>
             </Form>
@@ -175,28 +169,31 @@ export default function ContactsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Company</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              <TableHead>Customer</TableHead>
+              <TableHead>Contact Number</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {contacts.map((contact) => (
-              <TableRow key={contact.id}>
+            {customers.map((customer) => (
+              <TableRow key={customer.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar>
-                        <AvatarFallback>{contact.name.charAt(0).toUpperCase()}</AvatarFallback>
+                        <AvatarFallback>{customer.name.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <div className="font-medium">{contact.name}</div>
-                        <div className="text-sm text-muted-foreground">{contact.email}</div>
+                        <div className="font-medium">{customer.name}</div>
+                        <div className="text-sm text-muted-foreground">{customer.email}</div>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell>{contact.company}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" onClick={() => deleteContact(contact.id)}>
+                <TableCell>{customer.phone}</TableCell>
+                <TableCell className="text-right space-x-2">
+                  <Button variant="outline" size="sm" onClick={() => viewReceipt(customer.name)}>
+                    <FileText className="w-4 h-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={() => deleteCustomer(customer.id)}>
                     <Trash2 className="w-4 h-4" />
                     <span className="sr-only">Delete</span>
                   </Button>
@@ -205,9 +202,9 @@ export default function ContactsPage() {
             ))}
           </TableBody>
         </Table>
-         {contacts.length === 0 && (
+         {customers.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
-                <p>No contacts saved yet.</p>
+                <p>No customers saved yet.</p>
             </div>
         )}
       </CardContent>

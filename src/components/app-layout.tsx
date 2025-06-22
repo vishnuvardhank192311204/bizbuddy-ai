@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/sidebar';
 import {
   CalendarClock,
-  BookUser,
   Lightbulb,
   FileText,
   Users,
@@ -33,7 +32,7 @@ const menuItems = [
   { href: '/business-name-generator', label: 'Business Name Generator', icon: BrainCircuit },
   { href: '/mission-statement-crafter', label: 'Mission Statement Crafter', icon: FileText },
   { href: '/important-dates', label: 'Important Dates', icon: CalendarClock },
-  { href: '/contacts', label: 'Contacts', icon: BookUser },
+  { href: '/contacts', label: 'Customers', icon: Users },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
