@@ -26,8 +26,11 @@ import {
   Banknote,
   Hourglass,
   TrendingUp,
+  AlertTriangle,
 } from 'lucide-react';
 import { Logo } from './icons';
+import { isFirebaseConfigured } from '@/lib/firebase';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -40,6 +43,21 @@ const menuItems = [
   { href: '/pending-payments', label: 'Pending Payments', icon: Hourglass },
   { href: '/received-amount', label: 'Received Amount', icon: TrendingUp },
 ];
+
+function FirebaseNotConfiguredWarning() {
+    if (isFirebaseConfigured) {
+        return null;
+    }
+    return (
+        <Alert className="mb-4">
+             <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Demo Mode: Firebase Not Configured</AlertTitle>
+            <AlertDescription>
+              Your app is currently in a demo mode. Any data you enter will not be saved. To enable data persistence, please add your Firebase project configuration to your <strong>.env</strong> file.
+            </AlertDescription>
+        </Alert>
+    );
+}
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -105,6 +123,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <h1 className="text-xl font-semibold hidden md:block">{getCurrentPageTitle()}</h1>
         </header>
         <main className="flex-1 p-4 md:p-6">
+          <FirebaseNotConfiguredWarning />
           {children}
         </main>
       </SidebarInset>

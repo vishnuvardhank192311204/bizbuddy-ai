@@ -10,8 +10,19 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const db = getFirestore(app);
+export const isFirebaseConfigured = !!firebaseConfig.projectId;
+
+// We are defining `db` as `any` to allow it to be `null` when not configured.
+// The services that use it will handle the null case.
+let db: any;
+
+if (isFirebaseConfigured) {
+  // Initialize Firebase
+  const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+  db = getFirestore(app);
+} else {
+    console.warn("Firebase configuration is missing. The app will run in a non-persistent, demo mode. Please add your Firebase project configuration to the .env file to enable data persistence.");
+    db = null;
+}
 
 export { db };

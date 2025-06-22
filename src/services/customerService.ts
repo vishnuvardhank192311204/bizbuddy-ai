@@ -1,4 +1,4 @@
-import { db } from '@/lib/firebase';
+import { db, isFirebaseConfigured } from '@/lib/firebase';
 import {
   collection,
   getDocs,
@@ -30,7 +30,16 @@ const CustomerSchema = CustomerFormSchema.extend({
 export type CustomerData = z.infer<typeof CustomerFormSchema>;
 export type Customer = z.infer<typeof CustomerSchema>;
 
-const customersCollection = collection(db, 'customers');
+let mockCustomers: Customer[] = [];
+
+if (!isFirebaseConfigured) {
+    const now = new Date();
+    mockCustomers = [
+        { id: 'mock-1', name: 'John Doe (Sample)', phone: '123-456-7890', bags: 5, pricePerBag: 20, totalAmount: 100, paid: 50, pending: 50, createdAt: new Date(new Date().setDate(now.getDate() - 2)) },
+        { id: 'mock-2', name: 'Jane Smith (Sample)', phone: '098-765-4321', bags: 10, pricePerBag: 25, totalAmount: 250, paid: 250, pending: 0, createdAt: new Date(new Date().setDate(now.getDate() - 1)) },
+    ]
+}
+
 
 const fromFirestore = (doc: any): Customer => {
   const data = doc.data();
@@ -48,12 +57,25 @@ const fromFirestore = (doc: any): Customer => {
 };
 
 export const getCustomers = async (): Promise<Customer[]> => {
-  const q = query(customersCollection, orderBy('createdAt', 'desc'));
-  const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(fromFirestore);
+    if (!isFirebaseConfigured) return Promise.resolve([...mockCustomers].sort((a,b) => b.createdAt.getTime() - a.createdAt.getTime()));
+
+    const customersCollection = collection(db, 'customers');
+    const q = query(customersCollection, orderBy('createdAt', 'desc'));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(fromFirestore);
 };
 
 export const addCustomer = async (customerData: CustomerData): Promise<string> => {
+    if (!isFirebaseConfigured) {
+        const newCustomer: Customer = {
+            id: new Date().toISOString(),
+            ...customerData,
+            createdAt: new Date(),
+        };
+        mockCustomers.unshift(newCustomer);
+        return Promise.resolve(newCustomer.id);
+    }
+    const customersCollection = collection(db, 'customers');
     const docRef = await addDoc(customersCollection, {
         ...customerData,
         createdAt: Timestamp.now(),
@@ -62,11 +84,19 @@ export const addCustomer = async (customerData: CustomerData): Promise<string> =
 };
 
 export const updateCustomer = async (id: string, customerData: Partial<CustomerData>): Promise<void> => {
-  const customerDoc = doc(db, 'customers', id);
-  await updateDoc(customerDoc, customerData);
+    if (!isFirebaseConfigured) {
+        mockCustomers = mockCustomers.map(c => c.id === id ? { ...c, ...customerData, id: c.id, createdAt: c.createdAt } : c);
+        return Promise.resolve();
+    }
+    const customerDoc = doc(db, 'customers', id);
+    await updateDoc(customerDoc, customerData);
 };
 
 export const deleteCustomer = async (id: string): Promise<void> => {
-  const customerDoc = doc(db, 'customers', id);
-  await deleteDoc(customerDoc);
+    if (!isFirebaseConfigured) {
+        mockCustomers = mockCustomers.filter(c => c.id !== id);
+        return Promise.resolve();
+    }
+    const customerDoc = doc(db, 'customers', id);
+    await deleteDoc(customerDoc);
 };

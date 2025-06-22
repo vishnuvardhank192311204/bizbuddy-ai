@@ -93,7 +93,7 @@ export default function PayoutsPage() {
       toast({
         variant: 'destructive',
         title: 'Failed to load payouts',
-        description: 'Please check your connection or Firebase setup.',
+        description: 'An unexpected error occurred. Please try again.',
       });
     } finally {
       setIsLoading(false);
@@ -220,6 +220,7 @@ export default function PayoutsPage() {
               {payouts.length === 0 && !isLoading && (
                 <div className="text-center py-12 text-muted-foreground">
                   <p>No payouts found.</p>
+                   <p className="text-sm">Click "Add Payout" to get started.</p>
                 </div>
               )}
             </>
