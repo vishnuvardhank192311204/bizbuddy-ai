@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -19,7 +20,8 @@ import {
   Lightbulb,
   FileText,
   Users,
-  BrainCircuit
+  BrainCircuit,
+  LogIn,
 } from 'lucide-react';
 import { Logo } from './icons';
 
@@ -34,6 +36,10 @@ const menuItems = [
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
+  if (pathname === '/login') {
+    return <main className="bg-muted/40">{children}</main>;
+  }
 
   const getCurrentPageTitle = () => {
     const currentItem = menuItems.find((item) => {
@@ -70,6 +76,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             ))}
           </SidebarMenu>
         </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                tooltip={{ children: 'Login', side: 'right' }}
+              >
+                <Link href="/login">
+                  <LogIn />
+                  <span>Login</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
