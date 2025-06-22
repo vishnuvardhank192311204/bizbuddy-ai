@@ -4,7 +4,7 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +14,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -57,31 +56,55 @@ const initialCustomers: Customer[] = [
     { id: '3', name: 'Charlie Brown', phone: '777-888-9999', bags: 10, paid: 150, pending: 50 },
 ];
 
+const defaultFormValues = {
+  name: '',
+  phone: '',
+  bags: 0,
+  paid: 0,
+  pending: 0,
+};
+
 export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<Customer[]>(initialCustomers);
-  const [open, setOpen] = React.useState(false);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
-    defaultValues: {
-      name: '',
-      phone: '',
-      bags: 0,
-      paid: 0,
-      pending: 0,
-    },
+    defaultValues: defaultFormValues,
   });
 
+  const handleAddClick = () => {
+    setEditingCustomer(null);
+    form.reset(defaultFormValues);
+    setDialogOpen(true);
+  };
+
+  const handleEditClick = (customer: Customer) => {
+    setEditingCustomer(customer);
+    form.reset(customer);
+    setDialogOpen(true);
+  };
+
   function onSubmit(data: z.infer<typeof FormSchema>) {
-    setCustomers([
-      ...customers,
-      {
-        id: new Date().toISOString(),
-        ...data,
-      },
-    ]);
-    form.reset();
-    setOpen(false);
+    if (editingCustomer) {
+      setCustomers(
+        customers.map((customer) =>
+          customer.id === editingCustomer.id ? { ...customer, ...data } : customer
+        )
+      );
+    } else {
+      setCustomers([
+        ...customers,
+        {
+          id: new Date().toISOString(),
+          ...data,
+        },
+      ]);
+    }
+    form.reset(defaultFormValues);
+    setDialogOpen(false);
+    setEditingCustomer(null);
   }
 
   function deleteCustomer(id: string) {
@@ -89,142 +112,147 @@ export default function CustomersPage() {
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle>Customer Management</CardTitle>
-          <CardDescription>
-            View, add, and manage your customers.
-          </CardDescription>
-        </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2" /> Add Customer
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add a New Customer</DialogTitle>
-              <DialogDescription>
-                Save contact and payment information for a new customer.
-              </DialogDescription>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Alice Johnson" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 111-222-3333" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="bags"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Number of Bags</FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="e.g., 5" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="paid"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Paid Amount</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="e.g., 100" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="pending"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Pending Amount</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="e.g., 25" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                 <DialogFooter>
-                    <Button type="submit">Save Customer</Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Customer</TableHead>
-              <TableHead>Contact Number</TableHead>
-              <TableHead>No. of Bags</TableHead>
-              <TableHead>Paid</TableHead>
-              <TableHead>Pending</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {customers.map((customer) => (
-              <TableRow key={customer.id}>
-                <TableCell>
-                  <div className="font-medium">{customer.name}</div>
-                </TableCell>
-                <TableCell>{customer.phone}</TableCell>
-                <TableCell>{customer.bags}</TableCell>
-                <TableCell>₹{customer.paid.toFixed(2)}</TableCell>
-                <TableCell>₹{customer.pending.toFixed(2)}</TableCell>
-                <TableCell className="text-right space-x-2">
-                  <Button variant="ghost" size="icon" onClick={() => deleteCustomer(customer.id)}>
-                    <Trash2 className="w-4 h-4" />
-                    <span className="sr-only">Delete</span>
-                  </Button>
-                </TableCell>
+    <>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Customer Management</CardTitle>
+            <CardDescription>
+              View, add, and manage your customers.
+            </CardDescription>
+          </div>
+          <Button onClick={handleAddClick}>
+            <PlusCircle className="mr-2" /> Add Customer
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Customer</TableHead>
+                <TableHead>Contact Number</TableHead>
+                <TableHead>No. of Bags</TableHead>
+                <TableHead>Paid</TableHead>
+                <TableHead>Pending</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-         {customers.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-                <p>No customers saved yet.</p>
-            </div>
-        )}
-      </CardContent>
-    </Card>
+            </TableHeader>
+            <TableBody>
+              {customers.map((customer) => (
+                <TableRow key={customer.id}>
+                  <TableCell>
+                    <div className="font-medium">{customer.name}</div>
+                  </TableCell>
+                  <TableCell>{customer.phone}</TableCell>
+                  <TableCell>{customer.bags}</TableCell>
+                  <TableCell>₹{customer.paid.toFixed(2)}</TableCell>
+                  <TableCell>₹{customer.pending.toFixed(2)}</TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <Button variant="ghost" size="icon" onClick={() => handleEditClick(customer)}>
+                      <Pencil className="w-4 h-4" />
+                      <span className="sr-only">Edit</span>
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => deleteCustomer(customer.id)}>
+                      <Trash2 className="w-4 h-4" />
+                      <span className="sr-only">Delete</span>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {customers.length === 0 && (
+              <div className="text-center py-12 text-muted-foreground">
+                  <p>No customers saved yet.</p>
+              </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editingCustomer ? 'Edit Customer' : 'Add a New Customer'}</DialogTitle>
+            <DialogDescription>
+              {editingCustomer ? 'Update the details for this customer.' : 'Save contact and payment information for a new customer.'}
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Alice Johnson" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., 111-222-3333" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="bags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Number of Bags</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 5" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="paid"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Paid Amount</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 100" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="pending"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pending Amount</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 25" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                  <Button type="submit">{editingCustomer ? 'Save Changes' : 'Save Customer'}</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
