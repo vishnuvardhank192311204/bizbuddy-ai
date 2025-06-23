@@ -9,6 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 import { getCustomers, type Customer } from '@/services/customerService';
+import { getPayouts, type Payout } from '@/services/payoutService';
+import { useToast } from '@/hooks/use-toast';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -150,13 +152,18 @@ function DashboardSkeleton() {
 
 export default function Home() {
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [payouts, setPayouts] = useState<Payout[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
 
   const fetchDashboardData = useCallback(async () => {
-    // No need to set loading true here if we do it initially
     try {
-      const fetchedCustomers = await getCustomers();
+      const [fetchedCustomers, fetchedPayouts] = await Promise.all([
+        getCustomers(),
+        getPayouts(),
+      ]);
       setCustomers(fetchedCustomers);
+      setPayouts(fetchedPayouts);
     } catch (error) {
       console.error("Error fetching data for dashboard:", error);
     } finally {
@@ -168,6 +175,41 @@ export default function Home() {
     fetchDashboardData();
   }, [fetchDashboardData]);
   
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    const lastVisited = localStorage.getItem('lastVisited');
+    const now = new Date();
+
+    if (lastVisited) {
+      const lastVisitedDate = new Date(lastVisited);
+      
+      const newPayments = customers.filter(
+        c => c.createdAt > lastVisitedDate && c.paid > 0
+      );
+      const newPayouts = payouts.filter(p => p.payoutDate > lastVisitedDate);
+      
+      const notifications: string[] = [];
+      if (newPayments.length > 0) {
+        notifications.push(`${newPayments.length} new payment(s)`);
+      }
+      if (newPayouts.length > 0) {
+        notifications.push(`${newPayouts.length} new payout(s)`);
+      }
+      
+      if (notifications.length > 0) {
+        toast({
+          title: "Updates since your last visit:",
+          description: notifications.join(' and ') + '.',
+        });
+      }
+    }
+    
+    localStorage.setItem('lastVisited', now.toISOString());
+  }, [isLoading, customers, payouts, toast]);
+
   if (isLoading) {
     return <DashboardSkeleton />;
   }
@@ -175,6 +217,7 @@ export default function Home() {
   const totalCustomers = customers.length;
   const totalReceived = customers.reduce((sum, c) => sum + c.paid, 0);
   const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
+  const totalPayouts = payouts.reduce((sum, p) => sum + p.amount, 0);
   const pendingCount = customers.filter(c => c.pending > 0).length;
 
   const thirtyDaysAgo = new Date();
@@ -195,7 +238,7 @@ export default function Home() {
 
   const metrics = {
     customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
-    payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
+    payouts: { value: totalPayouts.toFixed(2), percentage: payouts.length > 0 ? `across ${payouts.length} transactions` : 'No payouts recorded' },
     pending: { value: `${totalPending.toFixed(2)}`, subtext: pendingSubtext },
     received: { value: `${totalReceived.toFixed(2)}`, percentage: `from ${totalCustomers} customers` },
   };
