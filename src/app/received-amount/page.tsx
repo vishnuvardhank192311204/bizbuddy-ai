@@ -1,3 +1,4 @@
+
 'use server';
 
 import { getCustomers } from '@/services/customerService';
@@ -20,7 +21,7 @@ import {
 
 export default async function ReceivedAmountPage() {
   const allCustomers = await getCustomers();
-  const customersWithPayments = allCustomers.filter(c => c.paid > 0);
+  const customersWithPayments = allCustomers.filter(c => c.paid > 0).sort((a,b) => b.createdAt.getTime() - a.createdAt.getTime());
 
   const totalReceived = customersWithPayments.reduce((sum, c) => sum + c.paid, 0);
 
@@ -46,7 +47,7 @@ export default async function ReceivedAmountPage() {
               <TableRow key={customer.id}>
                 <TableCell>{format(customer.createdAt, 'PPP')}</TableCell>
                 <TableCell className="font-medium">{customer.name}</TableCell>
-                <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-medium text-green-600">{customer.paid.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
