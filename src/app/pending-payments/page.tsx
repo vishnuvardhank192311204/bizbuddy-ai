@@ -51,7 +51,7 @@ export default async function PendingPaymentsPage() {
                 <TableCell>{customer.phone}</TableCell>
                 <TableCell className="text-right">₹{customer.totalAmount.toFixed(2)}</TableCell>
                 <TableCell className="text-right">₹{customer.paid.toFixed(2)}</TableCell>
-                <TableCell className="text-right font-semibold text-destructive">₹{customer.pending.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-semibold text-red-600">₹{customer.pending.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -339,7 +339,7 @@ export default function Home() {
                           <p className="text-sm font-medium leading-none">{customer.name}</p>
                           <p className="text-sm text-muted-foreground">{customer.phone}</p>
                         </div>
-                        <div className="ml-auto font-medium text-primary">+₹{customer.paid.toFixed(2)}</div>
+                        <div className="ml-auto font-medium text-green-600">+₹{customer.paid.toFixed(2)}</div>
                       </div>
                     ))
                   ) : (
