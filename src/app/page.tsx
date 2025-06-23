@@ -186,7 +186,7 @@ export default function Home() {
   
   let pendingSubtext: string;
   if (oldPendingAmount > 0) {
-    pendingSubtext = `₹${oldPendingAmount.toFixed(2)} is over 30 days old`;
+    pendingSubtext = `${oldPendingAmount.toFixed(2)} is over 30 days old`;
   } else if (pendingCount > 0) {
     pendingSubtext = `from ${pendingCount} customers`;
   } else {
@@ -196,8 +196,8 @@ export default function Home() {
   const metrics = {
     customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
     payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
-    pending: { value: `₹${totalPending.toFixed(2)}`, subtext: pendingSubtext },
-    received: { value: `₹${totalReceived.toFixed(2)}`, percentage: `from ${totalCustomers} customers` },
+    pending: { value: `${totalPending.toFixed(2)}`, subtext: pendingSubtext },
+    received: { value: `${totalReceived.toFixed(2)}`, percentage: `from ${totalCustomers} customers` },
   };
   
   const topPendingCustomers = customers
@@ -212,7 +212,7 @@ export default function Home() {
   const recentTransactions: RecentTransaction[] = customers.slice(0, 5).map(c => ({
       name: c.name,
       email: c.phone,
-      amount: `₹${c.totalAmount.toFixed(2)}`,
+      amount: `${c.totalAmount.toFixed(2)}`,
       date: format(c.createdAt, 'yyyy-MM-dd'),
   }));
 
@@ -332,7 +332,7 @@ export default function Home() {
                           <p className="text-sm font-medium leading-none">{customer.name}</p>
                           <p className="text-sm text-muted-foreground">{customer.phone}</p>
                         </div>
-                        <div className="ml-auto font-medium text-destructive">-₹{customer.pending.toFixed(2)}</div>
+                        <div className="ml-auto font-medium text-destructive">-{customer.pending.toFixed(2)}</div>
                       </div>
                     ))
                   ) : (
@@ -355,7 +355,7 @@ export default function Home() {
                           <p className="text-sm font-medium leading-none">{customer.name}</p>
                           <p className="text-sm text-muted-foreground">{customer.phone}</p>
                         </div>
-                        <div className="ml-auto font-medium text-green-600">+₹{customer.paid.toFixed(2)}</div>
+                        <div className="ml-auto font-medium text-green-600">+{customer.paid.toFixed(2)}</div>
                       </div>
                     ))
                   ) : (

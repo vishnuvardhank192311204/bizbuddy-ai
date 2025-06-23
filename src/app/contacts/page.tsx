@@ -335,7 +335,7 @@ export default function CustomersPage() {
                 ? 'View, add, and manage your customers.'
                 : `Found ${
                     filteredCustomers.length
-                  } customers with a total of ₹${totalPending.toFixed(
+                  } customers with a total of ${totalPending.toFixed(
                     2
                   )} pending.`}
             </CardDescription>

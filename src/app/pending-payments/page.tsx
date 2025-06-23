@@ -1,3 +1,4 @@
+
 'use server';
 
 import { getCustomers } from '@/services/customerService';
@@ -30,7 +31,7 @@ export default async function PendingPaymentsPage() {
       <CardHeader>
         <CardTitle>Pending Payments</CardTitle>
         <CardDescription>
-          View all customers with outstanding balances. Total pending: <strong>₹{totalPending.toFixed(2)}</strong>
+          View all customers with outstanding balances. Total pending: <strong>{totalPending.toFixed(2)}</strong>
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -49,9 +50,9 @@ export default async function PendingPaymentsPage() {
               <TableRow key={customer.id}>
                 <TableCell className="font-medium">{customer.name}</TableCell>
                 <TableCell>{customer.phone}</TableCell>
-                <TableCell className="text-right">₹{customer.totalAmount.toFixed(2)}</TableCell>
-                <TableCell className="text-right">₹{customer.paid.toFixed(2)}</TableCell>
-                <TableCell className="text-right font-semibold text-red-600">₹{customer.pending.toFixed(2)}</TableCell>
+                <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
+                <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-semibold text-red-600">{customer.pending.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
