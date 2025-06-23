@@ -177,10 +177,26 @@ export default function Home() {
   const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
   const pendingCount = customers.filter(c => c.pending > 0).length;
 
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+  const oldPendingAmount = customers
+    .filter(c => c.pending > 0 && c.createdAt < thirtyDaysAgo)
+    .reduce((sum, c) => sum + c.pending, 0);
+  
+  let pendingSubtext: string;
+  if (oldPendingAmount > 0) {
+    pendingSubtext = `₹${oldPendingAmount.toFixed(2)} is over 30 days old`;
+  } else if (pendingCount > 0) {
+    pendingSubtext = `from ${pendingCount} customers`;
+  } else {
+    pendingSubtext = 'No pending payments';
+  }
+
   const metrics = {
     customers: { value: totalCustomers.toLocaleString(), percentage: 'All customers' },
     payouts: { value: '0.00', percentage: 'No payouts recorded' }, // Placeholder for now
-    pending: { value: `₹${totalPending.toFixed(2)}`, subtext: `${pendingCount} pending` },
+    pending: { value: `₹${totalPending.toFixed(2)}`, subtext: pendingSubtext },
     received: { value: `₹${totalReceived.toFixed(2)}`, percentage: `from ${totalCustomers} customers` },
   };
   
