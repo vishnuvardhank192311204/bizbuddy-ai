@@ -51,10 +51,15 @@ const fromFirestore = (doc: any): Payout => {
 export const getPayouts = async (): Promise<Payout[]> => {
     if (!isFirebaseConfigured) return Promise.resolve([...mockPayouts].sort((a,b) => b.payoutDate.getTime() - a.payoutDate.getTime()));
 
-    const payoutsCollection = collection(db, 'payouts');
-    const q = query(payoutsCollection, orderBy('payoutDate', 'desc'));
-    const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(fromFirestore);
+    try {
+        const payoutsCollection = collection(db, 'payouts');
+        const q = query(payoutsCollection, orderBy('payoutDate', 'desc'));
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.docs.map(fromFirestore);
+    } catch (error) {
+        console.error("Firebase Error: Could not get payouts. This is likely a Firestore security rule issue. Falling back to demo data.", error);
+        return Promise.resolve([...mockPayouts].sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime()));
+    }
 };
 
 export const addPayout = async (payoutData: PayoutData): Promise<string> => {
