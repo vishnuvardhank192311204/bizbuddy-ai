@@ -59,15 +59,10 @@ const fromFirestore = (doc: any): Customer => {
 export const getCustomers = async (): Promise<Customer[]> => {
     if (!isFirebaseConfigured) return Promise.resolve([...mockCustomers].sort((a,b) => b.createdAt.getTime() - a.createdAt.getTime()));
 
-    try {
-        const customersCollection = collection(db, 'customers');
-        const q = query(customersCollection, orderBy('createdAt', 'desc'));
-        const querySnapshot = await getDocs(q);
-        return querySnapshot.docs.map(fromFirestore);
-    } catch (error) {
-        console.error("Firebase Error: Could not get customers. This is likely a Firestore security rule issue. Falling back to demo data.", error);
-        return Promise.resolve([...mockCustomers].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()));
-    }
+    const customersCollection = collection(db, 'customers');
+    const q = query(customersCollection, orderBy('createdAt', 'desc'));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(fromFirestore);
 };
 
 export const addCustomer = async (customerData: CustomerData): Promise<string> => {
