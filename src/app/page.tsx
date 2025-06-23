@@ -223,46 +223,54 @@ export default function Home() {
           <h1 className="text-2xl font-bold">Dashboard</h1>
         </div>
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-            <Card className="transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Customers</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{metrics.customers.value}</div>
-                <p className="text-xs text-muted-foreground">{metrics.customers.percentage}</p>
-              </CardContent>
-            </Card>
-            <Card className="transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Payouts</CardTitle>
-                <CreditCard className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{metrics.payouts.value}</div>
-                <p className="text-xs text-muted-foreground">{metrics.payouts.percentage}</p>
-              </CardContent>
-            </Card>
-            <Card className="transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Payments</CardTitle>
-                <CreditCard className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{metrics.pending.value}</div>
-                <p className="text-xs text-muted-foreground">{metrics.pending.subtext}</p>
-              </CardContent>
-            </Card>
-            <Card className="transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Received Amount</CardTitle>
-                <CreditCard className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{metrics.received.value}</div>
-                <p className="text-xs text-muted-foreground">{metrics.received.percentage}</p>
-              </CardContent>
-            </Card>
+            <Link href="/contacts">
+              <Card className="transition-colors hover:bg-muted">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Customers</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{metrics.customers.value}</div>
+                  <p className="text-xs text-muted-foreground">{metrics.customers.percentage}</p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/payouts">
+              <Card className="transition-colors hover:bg-muted">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Payouts</CardTitle>
+                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{metrics.payouts.value}</div>
+                  <p className="text-xs text-muted-foreground">{metrics.payouts.percentage}</p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/pending-payments">
+              <Card className="transition-colors hover:bg-muted">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pending Payments</CardTitle>
+                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{metrics.pending.value}</div>
+                  <p className="text-xs text-muted-foreground">{metrics.pending.subtext}</p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/received-amount">
+              <Card className="transition-colors hover:bg-muted">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Received Amount</CardTitle>
+                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{metrics.received.value}</div>
+                  <p className="text-xs text-muted-foreground">{metrics.received.percentage}</p>
+                </CardContent>
+              </Card>
+            </Link>
         </div>
         <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
           <Card className="xl:col-span-2">
@@ -313,11 +321,6 @@ export default function Home() {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-sm font-medium text-muted-foreground">Largest Pending Balances</h3>
-                  <Button asChild variant="link" size="sm" className="p-0 h-auto text-primary">
-                      <Link href="/pending-payments">
-                          View all
-                      </Link>
-                  </Button>
                 </div>
                 <div className="grid gap-4">
                   {topPendingCustomers.length > 0 ? (
@@ -343,11 +346,6 @@ export default function Home() {
               <div>
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-sm font-medium text-muted-foreground">Recent Payments Received</h3>
-                    <Button asChild variant="link" size="sm" className="p-0 h-auto text-primary">
-                      <Link href="/received-amount">
-                          View all
-                      </Link>
-                    </Button>
                 </div>
                 <div className="grid gap-4">
                   {recentPaidCustomers.length > 0 ? (
