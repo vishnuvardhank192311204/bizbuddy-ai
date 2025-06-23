@@ -74,13 +74,22 @@ const defaultFormValues: CustomerData = {
   pending: 0,
 };
 
+type StatementData = {
+  customerInfo: { name: string; phone: string };
+  transactions: Customer[];
+  totalBags: number;
+  totalAmount: number;
+  totalPaid: number;
+  totalPending: number;
+};
+
 export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
-  const [billCustomer, setBillCustomer] = React.useState<Customer | null>(null);
+  const [statementData, setStatementData] = React.useState<StatementData | null>(null);
   const [deletingCustomer, setDeletingCustomer] = React.useState<Customer | null>(null);
   const [filter, setFilter] = React.useState('all');
   const { toast } = useToast();
@@ -151,7 +160,47 @@ export default function CustomersPage() {
   };
   
   const handleViewBillClick = (customer: Customer) => {
-    setBillCustomer(customer);
+    const oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+
+    const customerTransactions = customers
+      .filter(
+        (c) =>
+          c.name === customer.name &&
+          c.phone === customer.phone &&
+          c.createdAt >= oneMonthAgo
+      )
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+    if (customerTransactions.length === 0) {
+      toast({
+        title: 'No recent history',
+        description: `No transactions found for ${customer.name} in the last month. Showing current bill only.`,
+      });
+      setStatementData({
+        customerInfo: { name: customer.name, phone: customer.phone },
+        transactions: [customer],
+        totalBags: customer.bags,
+        totalAmount: customer.totalAmount,
+        totalPaid: customer.paid,
+        totalPending: customer.pending,
+      });
+      return;
+    }
+
+    const totalBags = customerTransactions.reduce((sum, t) => sum + t.bags, 0);
+    const totalAmount = customerTransactions.reduce((sum, t) => sum + t.totalAmount, 0);
+    const totalPaid = customerTransactions.reduce((sum, t) => sum + t.paid, 0);
+    const totalPending = totalAmount - totalPaid;
+
+    setStatementData({
+      customerInfo: { name: customer.name, phone: customer.phone },
+      transactions: customerTransactions,
+      totalBags,
+      totalAmount,
+      totalPaid,
+      totalPending,
+    });
   };
 
   async function onSubmit(data: CustomerData) {
@@ -234,18 +283,18 @@ export default function CustomersPage() {
 
   return (
     <>
-      {billCustomer && (
+      {statementData && (
         <Card className="mb-6" id="bill-receipt">
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
-              <CardTitle>Bill Receipt</CardTitle>
+              <CardTitle>Monthly Statement</CardTitle>
               <CardDescription>
-                A copy of the bill for {billCustomer.name}.
+                Last 30 days of transactions for {statementData.customerInfo.name}.
               </CardDescription>
             </div>
             <div className="flex items-center gap-2 no-print">
                 <Button variant="outline" onClick={() => window.print()}>Print</Button>
-                <Button variant="ghost" size="icon" onClick={() => setBillCustomer(null)}>
+                <Button variant="ghost" size="icon" onClick={() => setStatementData(null)}>
                   <X className="h-4 w-4" />
                   <span className="sr-only">Close</span>
                 </Button>
@@ -270,53 +319,51 @@ export default function CustomersPage() {
                     </div>
                     <div className="grid grid-cols-2">
                         <div>
-                            <h4 className="font-semibold">Bill to:</h4>
-                            <p>{billCustomer.name}</p>
-                            <p>{billCustomer.phone}</p>
+                            <h4 className="font-semibold">Statement for:</h4>
+                            <p>{statementData.customerInfo.name}</p>
+                            <p>{statementData.customerInfo.phone}</p>
                         </div>
                         <div className="text-right">
-                            <h4 className="font-semibold">Date</h4>
-                            <p>{format(new Date(), 'dd/MM/yy')}</p>
+                            <h4 className="font-semibold">Date Issued</h4>
+                            <p>{format(new Date(), 'PPP')}</p>
                         </div>
                     </div>
                   </div>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Description</TableHead>
-                        <TableHead className="text-center">Quantity</TableHead>
-                        <TableHead className="text-right">Unit Price</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead className="text-center">Bags</TableHead>
+                        <TableHead className="text-right">Rate</TableHead>
                         <TableHead className="text-right">Total</TableHead>
+                        <TableHead className="text-right">Paid</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      <TableRow>
-                        <TableCell>Bags</TableCell>
-                        <TableCell className="text-center">
-                          {billCustomer.bags}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {billCustomer.pricePerBag.toFixed(2)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {billCustomer.totalAmount.toFixed(2)}
-                        </TableCell>
-                      </TableRow>
+                        {statementData.transactions.map((t) => (
+                            <TableRow key={t.id}>
+                                <TableCell>{format(t.createdAt, 'dd/MM/yy')}</TableCell>
+                                <TableCell className="text-center">{t.bags}</TableCell>
+                                <TableCell className="text-right">{t.pricePerBag.toFixed(2)}</TableCell>
+                                <TableCell className="text-right">{t.totalAmount.toFixed(2)}</TableCell>
+                                <TableCell className="text-right">{t.paid.toFixed(2)}</TableCell>
+                            </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                   <div className="flex justify-end pt-4">
                     <div className="w-full max-w-xs space-y-2">
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Subtotal</span>
-                        <span>{billCustomer.totalAmount.toFixed(2)}</span>
+                        <span className="text-muted-foreground">Total This Period</span>
+                        <span>{statementData.totalAmount.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between font-semibold">
-                        <span>Amount Paid</span>
-                        <span>{billCustomer.paid.toFixed(2)}</span>
+                        <span>Total Paid This Period</span>
+                        <span>{statementData.totalPaid.toFixed(2)}</span>
                       </div>
                       <div className="mt-2 flex justify-between border-t pt-2 text-lg font-bold text-primary">
-                        <span>Balance Due</span>
-                        <span>{billCustomer.pending.toFixed(2)}</span>
+                        <span>Balance Due This Period</span>
+                        <span>{statementData.totalPending.toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
