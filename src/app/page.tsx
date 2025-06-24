@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   CreditCard,
@@ -35,6 +36,7 @@ import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
 
 type RecentTransaction = {
+  id: string;
   name: string;
   email: string;
   amount: string;
@@ -156,6 +158,7 @@ export default function Home() {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const router = useRouter();
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -254,6 +257,7 @@ export default function Home() {
     .slice(0, 3);
 
   const recentTransactions: RecentTransaction[] = customers.slice(0, 5).map(c => ({
+      id: c.id,
       name: c.name,
       email: c.phone,
       amount: `${c.totalAmount.toFixed(2)}`,
@@ -340,8 +344,12 @@ export default function Home() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {recentTransactions.map((transaction, index) => (
-                    <TableRow key={index}>
+                  {recentTransactions.map((transaction) => (
+                    <TableRow
+                      key={transaction.id}
+                      className="cursor-pointer"
+                      onClick={() => router.push(`/contacts?customerId=${transaction.id}`)}
+                    >
                       <TableCell>
                         <div className="font-medium">{transaction.name}</div>
                         <div className="hidden text-sm text-muted-foreground md:inline">

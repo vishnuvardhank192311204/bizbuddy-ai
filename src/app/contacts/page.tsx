@@ -2,6 +2,7 @@
 'use client';
 
 import * as React from 'react';
+import { useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -84,6 +85,7 @@ type StatementData = {
 };
 
 export default function CustomersPage() {
+  const searchParams = useSearchParams();
   const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -159,7 +161,7 @@ export default function CustomersPage() {
     setDialogOpen(true);
   };
   
-  const handleViewBillClick = (customer: Customer) => {
+  const handleViewBillClick = React.useCallback((customer: Customer) => {
     const oneMonthAgo = new Date();
     oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
 
@@ -201,7 +203,25 @@ export default function CustomersPage() {
       totalPaid,
       totalPending,
     });
-  };
+  }, [customers, toast]);
+
+  React.useEffect(() => {
+    if (customers.length > 0) {
+      const customerId = searchParams.get('customerId');
+      if (customerId) {
+        const customer = customers.find(c => c.id === customerId);
+        if (customer) {
+          handleViewBillClick(customer);
+          setTimeout(() => {
+            const receiptEl = document.getElementById('bill-receipt');
+            if (receiptEl) {
+              receiptEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 100);
+        }
+      }
+    }
+  }, [customers, searchParams, handleViewBillClick]);
 
   async function onSubmit(data: CustomerData) {
     setIsSubmitting(true);
