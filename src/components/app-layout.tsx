@@ -17,10 +17,6 @@ import {
 } from '@/components/ui/sidebar';
 import {
   CalendarClock,
-  Lightbulb,
-  FileText,
-  Users,
-  BrainCircuit,
   LogIn,
   LayoutDashboard,
   Banknote,
@@ -35,9 +31,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/startup-idea-generator', label: 'Startup Idea Generator', icon: Lightbulb },
-  { href: '/business-name-generator', label: 'Business Name Generator', icon: BrainCircuit },
-  { href: '/mission-statement-crafter', label: 'Mission Statement Crafter', icon: FileText },
   { href: '/important-dates', label: 'Important Dates', icon: CalendarClock },
   { href: '/contacts', label: 'Transaction History', icon: History },
   { href: '/payouts', label: 'Payouts', icon: Banknote },
