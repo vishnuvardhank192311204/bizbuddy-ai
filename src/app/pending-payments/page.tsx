@@ -31,7 +31,7 @@ export default async function PendingPaymentsPage() {
       <CardHeader>
         <CardTitle>Pending Payments</CardTitle>
         <CardDescription>
-          View all customers with outstanding balances. Total pending: <strong>{totalPending.toFixed(2)}</strong>
+          View all transactions with an outstanding balance. Total pending: <strong>{totalPending.toFixed(2)}</strong>
         </CardDescription>
       </CardHeader>
       <CardContent>

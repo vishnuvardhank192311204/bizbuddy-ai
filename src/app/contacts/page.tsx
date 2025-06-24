@@ -217,7 +217,7 @@ export default function CustomersPage() {
       
       updateCustomer(editingCustomer.id, data)
         .then(() => {
-          toast({ title: 'Customer updated successfully' });
+          toast({ title: 'Transaction updated successfully' });
         })
         .catch((error) => {
           console.error('Failed to update customer:', error);
@@ -244,14 +244,14 @@ export default function CustomersPage() {
           setCustomers((prev) =>
             prev.map((c) => (c.id === tempId ? { ...c, id: newId } : c))
           );
-          toast({ title: 'Customer added successfully' });
+          toast({ title: 'Transaction added successfully' });
         })
         .catch((error) => {
           console.error('Failed to add customer:', error);
           toast({
             variant: 'destructive',
-            title: 'Failed to add customer',
-            description: 'Customer was not saved. Please try again.',
+            title: 'Failed to add transaction',
+            description: 'Transaction was not saved. Please try again.',
           });
           setCustomers((prev) => prev.filter((c) => c.id !== tempId));
         });
@@ -267,13 +267,13 @@ export default function CustomersPage() {
       try {
         await deleteCustomer(deletingCustomer.id);
         setCustomers((prev) => prev.filter((c) => c.id !== deletingCustomer.id));
-        toast({ title: 'Customer deleted' });
+        toast({ title: 'Transaction deleted' });
         setDeletingCustomer(null);
       } catch (error) {
         console.error('Failed to delete customer:', error);
         toast({
           variant: 'destructive',
-          title: 'Failed to delete customer',
+          title: 'Failed to delete transaction',
           description: 'An unexpected error occurred. Please try again.',
         });
         fetchCustomers();
@@ -376,15 +376,15 @@ export default function CustomersPage() {
       <Card>
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4">
           <div>
-            <CardTitle>Customer Management</CardTitle>
+            <CardTitle>Transaction History</CardTitle>
             <CardDescription>
               {filter === 'all'
-                ? 'View, add, and manage your customers.'
+                ? 'View, add, and manage all business transactions.'
                 : `Found ${
                     filteredCustomers.length
-                  } customers with a total of ${totalPending.toFixed(
+                  } pending transactions with a total of ${totalPending.toFixed(
                     2
-                  )} pending.`}
+                  )} due.`}
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
@@ -407,7 +407,7 @@ export default function CustomersPage() {
               </Button>
             </div>
             <Button onClick={handleAddClick}>
-              <PlusCircle className="mr-2" /> Add Customer
+              <PlusCircle className="mr-2" /> Add Transaction
             </Button>
           </div>
         </CardHeader>
@@ -415,7 +415,7 @@ export default function CustomersPage() {
           {isLoading ? (
              <div className="flex items-center justify-center py-24 text-muted-foreground">
               <Loader2 className="w-8 h-8 animate-spin mr-3" />
-              <span>Loading customers...</span>
+              <span>Loading transactions...</span>
             </div>
           ) : (
             <>
@@ -464,9 +464,9 @@ export default function CustomersPage() {
               </Table>
               {filteredCustomers.length === 0 && !isLoading && (
                   <div className="text-center py-12 text-muted-foreground">
-                      <p>No customers found.</p>
+                      <p>No transactions found.</p>
                       {filter === 'all' ? (
-                        <p className="text-sm">Click "Add Customer" to get started.</p>
+                        <p className="text-sm">Click "Add Transaction" to get started.</p>
                       ) : (
                         <p className="text-sm">No customers with pending payments found.</p>
                       )}
@@ -480,9 +480,9 @@ export default function CustomersPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingCustomer ? 'Edit Customer' : 'Add a New Customer'}</DialogTitle>
+            <DialogTitle>{editingCustomer ? 'Edit Transaction' : 'Add New Transaction'}</DialogTitle>
             <DialogDescription>
-              {editingCustomer ? 'Update the details for this customer.' : 'Save contact and payment information for a new customer.'}
+              {editingCustomer ? 'Update the details for this transaction.' : 'Record a new transaction with customer and payment information.'}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
@@ -585,7 +585,7 @@ export default function CustomersPage() {
               <DialogFooter>
                   <Button type="submit" disabled={isSubmitting}>
                     {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {editingCustomer ? 'Save Changes' : 'Save Customer'}
+                    {editingCustomer ? 'Save Changes' : 'Save Transaction'}
                   </Button>
               </DialogFooter>
             </form>
@@ -598,8 +598,8 @@ export default function CustomersPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              customer record for {deletingCustomer?.name}.
+              This action cannot be undone. This will permanently delete this transaction
+              record for {deletingCustomer?.name}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

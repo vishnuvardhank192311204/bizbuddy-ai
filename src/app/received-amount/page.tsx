@@ -30,7 +30,7 @@ export default async function ReceivedAmountPage() {
       <CardHeader>
         <CardTitle>Received Amounts</CardTitle>
         <CardDescription>
-          Track all amounts received from customers. Total received: <strong>{totalReceived.toFixed(2)}</strong>
+          Track all payments received across all transactions. Total received: <strong>{totalReceived.toFixed(2)}</strong>
         </CardDescription>
       </CardHeader>
       <CardContent>

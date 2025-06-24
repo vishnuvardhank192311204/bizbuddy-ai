@@ -27,6 +27,7 @@ import {
   Hourglass,
   TrendingUp,
   AlertTriangle,
+  History,
 } from 'lucide-react';
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -38,7 +39,7 @@ const menuItems = [
   { href: '/business-name-generator', label: 'Business Name Generator', icon: BrainCircuit },
   { href: '/mission-statement-crafter', label: 'Mission Statement Crafter', icon: FileText },
   { href: '/important-dates', label: 'Important Dates', icon: CalendarClock },
-  { href: '/contacts', label: 'Customers', icon: Users },
+  { href: '/contacts', label: 'Transaction History', icon: History },
   { href: '/payouts', label: 'Payouts', icon: Banknote },
   { href: '/pending-payments', label: 'Pending Payments', icon: Hourglass },
   { href: '/received-amount', label: 'Received Amount', icon: TrendingUp },
