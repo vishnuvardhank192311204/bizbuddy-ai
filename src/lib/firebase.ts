@@ -1,6 +1,5 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore, enableIndexedDbPersistence, CACHE_SIZE_UNLIMITED } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -14,12 +13,10 @@ const firebaseConfig = {
 export const isFirebaseConfigured = !!firebaseConfig.projectId;
 
 let db: any;
-let auth: any;
 
 if (isFirebaseConfigured) {
   const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
   db = getFirestore(app);
-  auth = getAuth(app);
   
   if (typeof window !== 'undefined') {
     enableIndexedDbPersistence(db, { cacheSizeBytes: CACHE_SIZE_UNLIMITED })
@@ -34,7 +31,6 @@ if (isFirebaseConfigured) {
 } else {
     console.warn("Firebase configuration is missing. The app will run in a non-persistent, demo mode. Please add your Firebase project configuration to the .env file to enable data persistence.");
     db = null;
-    auth = null;
 }
 
-export { db, auth };
+export { db };

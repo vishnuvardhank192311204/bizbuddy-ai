@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -25,15 +25,10 @@ import {
   History,
   Users,
   Settings,
-  User,
-  LogOut,
 } from 'lucide-react';
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useAuth } from '@/contexts/auth-context';
-import { Button } from './ui/button';
-import { signOutUser } from '@/services/authService';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -43,7 +38,6 @@ const menuItems = [
   { href: '/payouts', label: 'Payouts', icon: Banknote },
   { href: '/pending-payments', label: 'Pending Payments', icon: Hourglass },
   { href: '/received-amount', label: 'Received Amount', icon: TrendingUp },
-  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 function FirebaseNotConfiguredWarning() {
@@ -63,36 +57,9 @@ function FirebaseNotConfiguredWarning() {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, loading } = useAuth();
-
-  React.useEffect(() => {
-    if (!loading && !user && pathname !== '/login' && pathname !== '/signup') {
-      router.push('/login');
-    }
-  }, [user, loading, pathname, router]);
-
-  const handleSignOut = async () => {
-    await signOutUser();
-    router.push('/login');
-  };
-
-  const isAuthPage = pathname === '/login' || pathname === '/signup';
-
-  if (loading || (!user && !isAuthPage)) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Logo className="h-24 w-24 animate-pulse" />
-      </div>
-    );
-  }
-
-  if (isAuthPage) {
-    return <main className="flex items-center justify-center min-h-screen bg-muted/40">{children}</main>;
-  }
 
   const getCurrentPageTitle = () => {
-    const allItems = [...menuItems, { href: '/profile', label: 'Profile', icon: User }];
+    const allItems = [...menuItems, { href: '/settings', label: 'Settings', icon: Settings }];
     const currentItem = allItems.find((item) => {
         if (item.href === '/') return pathname === '/';
         return pathname.startsWith(item.href);
@@ -132,22 +99,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith('/profile')}
-                tooltip={{ children: 'Profile', side: 'right' }}
+                isActive={pathname.startsWith('/settings')}
+                tooltip={{ children: 'Settings', side: 'right' }}
               >
-                <Link href="/profile">
-                  <User />
-                  <span>Profile</span>
+                <Link href="/settings">
+                  <Settings />
+                  <span>Settings</span>
                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                onClick={handleSignOut}
-                tooltip={{ children: 'Sign Out', side: 'right' }}
-              >
-                <LogOut />
-                <span>Sign Out</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
