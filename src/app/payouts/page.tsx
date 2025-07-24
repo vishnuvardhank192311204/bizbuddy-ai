@@ -172,6 +172,11 @@ export default function PayoutsPage() {
       }
     }
   }
+  
+  const sortedPayouts = React.useMemo(() => {
+    return [...payouts].sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
+  }, [payouts]);
+
 
   return (
     <>
@@ -203,7 +208,7 @@ export default function PayoutsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {payouts.map((payout) => (
+                  {sortedPayouts.map((payout) => (
                     <TableRow key={payout.id}>
                       <TableCell>{format(payout.payoutDate, 'PPP')}</TableCell>
                       <TableCell className="font-medium">{payout.description}</TableCell>

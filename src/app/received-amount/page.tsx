@@ -53,14 +53,13 @@ export default function ReceivedAmountPage() {
     return () => unsubscribe();
   }, [toast]);
   
-  const customersWithPayments = customers
-    .filter((c) => c.paid > 0)
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-  const totalReceived = customersWithPayments.reduce(
-    (sum, c) => sum + c.paid,
-    0
-  );
+  const { customersWithPayments, totalReceived } = React.useMemo(() => {
+    const filtered = customers
+      .filter((c) => c.paid > 0)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const total = filtered.reduce((sum, c) => sum + c.paid, 0);
+    return { customersWithPayments: filtered, totalReceived: total };
+  }, [customers]);
 
   return (
     <Card>

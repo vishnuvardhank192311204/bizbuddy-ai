@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -170,7 +170,7 @@ export default function Home() {
     const unsubscribeCustomers = subscribeToCustomers(
       (fetchedCustomers) => {
         setCustomers(fetchedCustomers);
-        if (payouts.length > 0 || !isLoading) setIsLoading(false);
+        if (isLoading) setIsLoading(false);
       },
       (error) => {
         console.error("Error fetching customers for dashboard:", error);
@@ -181,7 +181,7 @@ export default function Home() {
     const unsubscribePayouts = subscribeToPayouts(
       (fetchedPayouts) => {
         setPayouts(fetchedPayouts);
-        if (customers.length > 0 || !isLoading) setIsLoading(false);
+        if (isLoading) setIsLoading(false);
       },
       (error) => {
         console.error("Error fetching payouts for dashboard:", error);
@@ -193,7 +193,7 @@ export default function Home() {
       unsubscribeCustomers();
       unsubscribePayouts();
     };
-  }, []);
+  }, [isLoading]);
   
   useEffect(() => {
     if (isLoading) {
@@ -230,55 +230,62 @@ export default function Home() {
     localStorage.setItem('lastVisited', now.toISOString());
   }, [isLoading, customers, payouts, toast]);
 
+  const metrics = useMemo(() => {
+    const totalCustomers = customers.length;
+    const totalReceived = customers.reduce((sum, c) => sum + c.paid, 0);
+    const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
+    const totalPayouts = payouts.reduce((sum, p) => sum + p.amount, 0);
+    const pendingCount = customers.filter(c => c.pending > 0).length;
+
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const oldPendingAmount = customers
+      .filter(c => c.pending > 0 && c.createdAt < thirtyDaysAgo)
+      .reduce((sum, c) => sum + c.pending, 0);
+    
+    let pendingSubtext: string;
+    if (oldPendingAmount > 0) {
+      pendingSubtext = `${oldPendingAmount.toFixed(2)} is over 30 days old`;
+    } else if (pendingCount > 0) {
+      pendingSubtext = `from ${pendingCount} customers`;
+    } else {
+      pendingSubtext = 'No pending payments';
+    }
+
+    return {
+      transactions: { value: totalCustomers.toLocaleString(), percentage: 'All time transactions' },
+      payouts: { value: totalPayouts.toFixed(2), percentage: payouts.length > 0 ? `across ${payouts.length} transactions` : 'No payouts recorded' },
+      pending: { value: `${totalPending.toFixed(2)}`, subtext: pendingSubtext },
+      received: { value: `${totalReceived.toFixed(2)}`, percentage: `across ${totalCustomers} transactions` },
+    };
+  }, [customers, payouts]);
+  
+  const { topPendingCustomers, recentPaidCustomers, recentTransactions } = useMemo(() => {
+    const topPending = customers
+      .filter(c => c.pending > 0)
+      .sort((a, b) => b.pending - a.pending)
+      .slice(0, 3);
+    
+    const recentPaid = customers
+      .filter(c => c.paid > 0)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 3);
+
+    const recentTrans = customers.slice(0, 5).map(c => ({
+        id: c.id,
+        name: c.name,
+        email: c.phone,
+        amount: `${c.totalAmount.toFixed(2)}`,
+        date: format(c.createdAt, 'yyyy-MM-dd'),
+    }));
+    return { topPendingCustomers: topPending, recentPaidCustomers: recentPaid, recentTransactions: recentTrans };
+  }, [customers]);
+
+
   if (isLoading) {
     return <DashboardSkeleton />;
   }
-
-  const totalCustomers = customers.length;
-  const totalReceived = customers.reduce((sum, c) => sum + c.paid, 0);
-  const totalPending = customers.reduce((sum, c) => sum + c.pending, 0);
-  const totalPayouts = payouts.reduce((sum, p) => sum + p.amount, 0);
-  const pendingCount = customers.filter(c => c.pending > 0).length;
-
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-  const oldPendingAmount = customers
-    .filter(c => c.pending > 0 && c.createdAt < thirtyDaysAgo)
-    .reduce((sum, c) => sum + c.pending, 0);
-  
-  let pendingSubtext: string;
-  if (oldPendingAmount > 0) {
-    pendingSubtext = `${oldPendingAmount.toFixed(2)} is over 30 days old`;
-  } else if (pendingCount > 0) {
-    pendingSubtext = `from ${pendingCount} customers`;
-  } else {
-    pendingSubtext = 'No pending payments';
-  }
-
-  const metrics = {
-    transactions: { value: totalCustomers.toLocaleString(), percentage: 'All time transactions' },
-    payouts: { value: totalPayouts.toFixed(2), percentage: payouts.length > 0 ? `across ${payouts.length} transactions` : 'No payouts recorded' },
-    pending: { value: `${totalPending.toFixed(2)}`, subtext: pendingSubtext },
-    received: { value: `${totalReceived.toFixed(2)}`, percentage: `across ${totalCustomers} transactions` },
-  };
-  
-  const topPendingCustomers = customers
-    .filter(c => c.pending > 0)
-    .sort((a, b) => b.pending - a.pending)
-    .slice(0, 3);
-  
-  const recentPaidCustomers = customers
-    .filter(c => c.paid > 0)
-    .slice(0, 3);
-
-  const recentTransactions: RecentTransaction[] = customers.slice(0, 5).map(c => ({
-      id: c.id,
-      name: c.name,
-      email: c.phone,
-      amount: `${c.totalAmount.toFixed(2)}`,
-      date: format(c.createdAt, 'yyyy-MM-dd'),
-  }));
 
   return (
     <div className="flex min-h-screen w-full flex-col">

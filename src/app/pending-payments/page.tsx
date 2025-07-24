@@ -51,14 +51,13 @@ export default function PendingPaymentsPage() {
     return () => unsubscribe();
   }, [toast]);
 
-  const pendingCustomers = customers
-    .filter((c) => c.pending > 0)
-    .sort((a, b) => b.pending - a.pending);
-
-  const totalPending = pendingCustomers.reduce(
-    (sum, c) => sum + c.pending,
-    0
-  );
+  const { pendingCustomers, totalPending } = React.useMemo(() => {
+    const filtered = customers
+      .filter((c) => c.pending > 0)
+      .sort((a, b) => b.pending - a.pending);
+    const total = filtered.reduce((sum, c) => sum + c.pending, 0);
+    return { pendingCustomers: filtered, totalPending: total };
+  }, [customers]);
 
   return (
     <Card>
@@ -118,4 +117,3 @@ export default function PendingPaymentsPage() {
     </Card>
   );
 }
-

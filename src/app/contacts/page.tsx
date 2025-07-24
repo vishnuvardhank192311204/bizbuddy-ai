@@ -100,7 +100,6 @@ export default function CustomersPage() {
   React.useEffect(() => {
     if (!isFirebaseConfigured) {
         setIsLoading(false);
-        // In demo mode, we won't set up a subscription
         return;
     }
     const unsubscribe = subscribeToCustomers(
@@ -131,7 +130,8 @@ export default function CustomersPage() {
       const total = pendingCustomers.reduce((sum, c) => sum + c.pending, 0);
       return { filteredCustomers: pendingCustomers, totalPending: total };
     }
-    return { filteredCustomers: customers, totalPending: 0 };
+    const allTotalPending = customers.reduce((sum, c) => sum + c.pending, 0);
+    return { filteredCustomers: customers, totalPending: allTotalPending };
   }, [customers, filter]);
 
   const form = useForm<CustomerData>({
