@@ -1,6 +1,5 @@
 
 import {
-  getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
@@ -9,13 +8,7 @@ import {
   updatePassword,
   type User,
 } from 'firebase/auth';
-import { db, isFirebaseConfigured } from '@/lib/firebase'; // Ensure db is initialized
-
-let auth: any;
-
-if (isFirebaseConfigured) {
-  auth = getAuth();
-}
+import { auth, isFirebaseConfigured } from '@/lib/firebase'; // Ensure db is initialized
 
 export const signUpUser = (email: string, password: string): Promise<User> => {
   if (!isFirebaseConfigured || !auth) {
@@ -70,4 +63,3 @@ export const updateUserPassword = (newPassword: string): Promise<void> => {
   }
   return updatePassword(auth.currentUser, newPassword);
 };
-
