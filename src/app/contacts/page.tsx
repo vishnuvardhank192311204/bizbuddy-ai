@@ -102,6 +102,12 @@ export default function CustomersPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
+    if (searchParams.get('add') === 'true') {
+      handleAddClick();
+    }
+  }, [searchParams]);
+
+  React.useEffect(() => {
     if (!isFirebaseConfigured) {
         setIsLoading(false);
         return;

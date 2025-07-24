@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Eye, Pencil, Loader2 } from 'lucide-react';
+import { Eye, Pencil, Loader2, PlusCircle } from 'lucide-react';
 import {
   subscribeToCustomers,
   updateCustomerContact,
@@ -154,6 +154,10 @@ export default function CustomersListPage() {
     );
   };
   
+  const handleAddCustomerClick = () => {
+    router.push('/contacts?add=true');
+  };
+
   async function onSubmit(data: EditCustomerData) {
     if (!editingCustomer) return;
     setIsSubmitting(true);
@@ -180,11 +184,16 @@ export default function CustomersListPage() {
   return (
     <>
       <Card>
-        <CardHeader>
-          <CardTitle>Customers List</CardTitle>
-          <CardDescription>
-            A list of all your unique customers and their transaction summaries.
-          </CardDescription>
+        <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4">
+          <div>
+            <CardTitle>Customers List</CardTitle>
+            <CardDescription>
+              A list of all your unique customers and their transaction summaries.
+            </CardDescription>
+          </div>
+          <Button onClick={handleAddCustomerClick}>
+            <PlusCircle className="mr-2" /> New Customer
+          </Button>
         </CardHeader>
         <CardContent>
           {isLoading ? (
