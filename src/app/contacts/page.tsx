@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Pencil, Receipt, X, Loader2 } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, Receipt, X, Loader2, Share2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { format } from 'date-fns';
 
@@ -302,6 +302,38 @@ export default function CustomersPage() {
       }
     }
   }
+  
+  const handleShare = async () => {
+    if (statementData && statementData.transactions.length > 0) {
+      const customerId = statementData.transactions[0].id;
+      const url = `${window.location.origin}/contacts?customerId=${customerId}`;
+      const shareData = {
+        title: `Bill for ${statementData.customerInfo.name}`,
+        text: `Here is the latest bill statement for ${statementData.customerInfo.name}.`,
+        url: url,
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+           toast({
+            variant: 'destructive',
+            title: 'Share not supported',
+            description: 'Web Share API is not supported in your browser.',
+          });
+        }
+      } catch (error) {
+        console.error('Error sharing:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Error sharing bill',
+            description: 'An unexpected error occurred while trying to share.',
+        });
+      }
+    }
+  };
+
 
   return (
     <>
@@ -315,6 +347,7 @@ export default function CustomersPage() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2 no-print">
+                <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4"/>Share</Button>
                 <Button variant="outline" onClick={() => window.print()}>Print</Button>
                 <Button variant="ghost" size="icon" onClick={() => setStatementData(null)}>
                   <X className="h-4 w-4" />
@@ -668,3 +701,4 @@ export default function CustomersPage() {
     </>
   );
 }
+
