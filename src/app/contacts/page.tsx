@@ -333,15 +333,15 @@ export default function CustomersPage() {
                   <div className="grid gap-4">
                     {statementData.companyDetails ? (
                       <div>
-                        <h3 className="mb-2 text-lg font-bold">
+                        <h3 className="mb-1 text-lg font-bold">
                           {statementData.companyDetails.companyName}
                         </h3>
+                         {statementData.companyDetails.gstin && <p className="text-muted-foreground font-medium mb-2">GSTIN: {statementData.companyDetails.gstin}</p>}
                         <p className="text-muted-foreground">{statementData.companyDetails.addressLine1}</p>
                         <p className="text-muted-foreground">{statementData.companyDetails.addressLine2}</p>
                         <p className="text-muted-foreground">
                           {statementData.companyDetails.city} {statementData.companyDetails.zipCode}
                         </p>
-                         {statementData.companyDetails.gstin && <p className="text-muted-foreground font-medium mt-2">GSTIN: {statementData.companyDetails.gstin}</p>}
                       </div>
                     ) : (
                       <div>
