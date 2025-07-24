@@ -67,10 +67,24 @@ export default function LoginPage() {
       await signInUser(data.email, data.password);
       router.push('/');
     } catch (error: any) {
-      console.error(error);
+      console.error('Login Failed:', error);
       let description = 'An unexpected error occurred. Please try again.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        description = 'Invalid email or password. Please try again.';
+      switch (error.code) {
+        case 'auth/user-not-found':
+          description = 'No account found with this email. Please sign up.';
+          break;
+        case 'auth/wrong-password':
+          description = 'Incorrect password. Please try again or reset your password.';
+          break;
+        case 'auth/invalid-credential':
+           description = 'Invalid email or password. Please check your credentials.';
+          break;
+        case 'auth/too-many-requests':
+          description = 'Too many login attempts. Please try again later.';
+          break;
+        default:
+          description = `An unexpected error occurred: ${error.message}`;
+          break;
       }
       toast({
         variant: 'destructive',
@@ -98,8 +112,8 @@ export default function LoginPage() {
         title: 'Password Reset Email Sent',
         description: 'Please check your inbox for instructions to reset your password.',
       });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error('Password Reset Failed:', error);
       toast({
         variant: 'destructive',
         title: 'Error',

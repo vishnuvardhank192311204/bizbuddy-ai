@@ -53,18 +53,25 @@ export default function SignupPage() {
       await signUpUser(data.email, data.password);
       toast({
         title: 'Account Created',
-        description: 'You have been successfully signed up.',
+        description: 'You have been successfully signed up. You can now log in.',
       });
-      router.push('/');
+      router.push('/login');
     } catch (error: any) {
       console.error('Signup Failed:', error);
-       let description = 'An unexpected error occurred. Please try again.';
-      if (error.code === 'auth/email-already-in-use') {
-        description = 'This email address is already in use. Please try another one.';
-      } else if (error.code === 'auth/weak-password') {
-        description = 'The password is too weak. Please choose a stronger password.';
-      } else if (error.code) {
-        description = `An error occurred: ${error.code}. Please try again.`;
+      let description = 'An unexpected error occurred. Please try again.';
+      switch (error.code) {
+        case 'auth/email-already-in-use':
+          description = 'This email address is already in use. Please try another one or log in.';
+          break;
+        case 'auth/weak-password':
+          description = 'The password is too weak. Please choose a stronger password (at least 10 characters).';
+          break;
+        case 'auth/invalid-email':
+          description = 'The email address is not valid. Please enter a valid email.';
+          break;
+        default:
+           description = `An unexpected error occurred: ${error.message}`;
+           break;
       }
       toast({
         variant: 'destructive',
