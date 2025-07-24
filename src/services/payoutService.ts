@@ -42,13 +42,8 @@ export const subscribeToPayouts = (
   onError: (error: Error) => void
 ) => {
   if (!isFirebaseConfigured) {
-    const now = new Date();
-    const mockPayouts: Payout[] = [
-        { id: 'mock-payout-1', description: 'Office Supplies (Sample)', amount: 150.75, payoutDate: new Date(new Date().setDate(now.getDate() - 2)) },
-        { id: 'mock-payout-2', description: 'Marketing Campaign (Sample)', amount: 500.00, payoutDate: new Date(new Date().setDate(now.getDate() - 1)) },
-    ].sort((a,b) => b.payoutDate.getTime() - a.payoutDate.getTime());
-    callback(mockPayouts);
-    return () => {}; // Return an empty unsubscribe function
+    callback([]);
+    return () => {};
   }
 
   const payoutsCollection = collection(db, 'payouts');

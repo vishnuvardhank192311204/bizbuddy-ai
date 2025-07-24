@@ -1,7 +1,8 @@
 
-'use server';
+'use client';
 
-import { getCustomers } from '@/services/customerService';
+import * as React from 'react';
+import { subscribeToCustomers, type Customer } from '@/services/customerService';
 import { format } from 'date-fns';
 import {
   Card,
@@ -18,44 +19,94 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
+import { isFirebaseConfigured } from '@/lib/firebase';
 
-export default async function ReceivedAmountPage() {
-  const allCustomers = await getCustomers();
-  const customersWithPayments = allCustomers.filter(c => c.paid > 0).sort((a,b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-  const totalReceived = customersWithPayments.reduce((sum, c) => sum + c.paid, 0);
+export default function ReceivedAmountPage() {
+  const [customers, setCustomers] = React.useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { toast } = useToast();
+
+  React.useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
+    const unsubscribe = subscribeToCustomers(
+      (fetchedCustomers) => {
+        setCustomers(fetchedCustomers);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching customers:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to load customers',
+          description: 'An unexpected error occurred. Please try again.',
+        });
+        setIsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [toast]);
+  
+  const customersWithPayments = customers
+    .filter((c) => c.paid > 0)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+  const totalReceived = customersWithPayments.reduce(
+    (sum, c) => sum + c.paid,
+    0
+  );
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Received Amounts</CardTitle>
         <CardDescription>
-          Track all payments received across all transactions. Total received: <strong>{totalReceived.toFixed(2)}</strong>
+          Track all payments received across all transactions. Total received:{' '}
+          <strong>{totalReceived.toFixed(2)}</strong>
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead className="text-right">Amount Received</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {customersWithPayments.map((customer) => (
-              <TableRow key={customer.id}>
-                <TableCell>{format(customer.createdAt, 'PPP')}</TableCell>
-                <TableCell className="font-medium">{customer.name}</TableCell>
-                <TableCell className="text-right font-medium text-green-600">{customer.paid.toFixed(2)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        {customersWithPayments.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <p>No received amounts recorded yet.</p>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-24 text-muted-foreground">
+            <Loader2 className="w-8 h-8 animate-spin mr-3" />
+            <span>Loading received payments...</span>
           </div>
+        ) : (
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead className="text-right">Amount Received</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {customersWithPayments.map((customer) => (
+                  <TableRow key={customer.id}>
+                    <TableCell>{format(customer.createdAt, 'PPP')}</TableCell>
+                    <TableCell className="font-medium">
+                      {customer.name}
+                    </TableCell>
+                    <TableCell className="text-right font-medium text-green-600">
+                      {customer.paid.toFixed(2)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {customersWithPayments.length === 0 && (
+              <div className="text-center py-12 text-muted-foreground">
+                <p>No received amounts recorded yet.</p>
+              </div>
+            )}
+          </>
         )}
       </CardContent>
     </Card>

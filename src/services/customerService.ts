@@ -1,7 +1,6 @@
 import { db, isFirebaseConfigured } from '@/lib/firebase';
 import {
   collection,
-  getDocs,
   addDoc,
   updateDoc,
   deleteDoc,
@@ -51,13 +50,8 @@ export const subscribeToCustomers = (
   onError: (error: Error) => void
 ) => {
   if (!isFirebaseConfigured) {
-    const now = new Date();
-    const mockCustomers: Customer[] = [
-      { id: 'mock-1', name: 'John Doe (Sample)', phone: '123-456-7890', bags: 5, pricePerBag: 20, totalAmount: 100, paid: 50, pending: 50, createdAt: new Date(new Date().setDate(now.getDate() - 2)) },
-      { id: 'mock-2', name: 'Jane Smith (Sample)', phone: '098-765-4321', bags: 10, pricePerBag: 25, totalAmount: 250, paid: 250, pending: 0, createdAt: new Date(new Date().setDate(now.getDate() - 1)) },
-    ].sort((a,b) => b.createdAt.getTime() - a.createdAt.getTime());
-    callback(mockCustomers);
-    return () => {}; // Return an empty unsubscribe function for mock data
+    callback([]);
+    return () => {};
   }
 
   const customersCollection = collection(db, 'customers');
