@@ -365,26 +365,26 @@ export default function CustomersPage() {
                         </div>
                     </div>
                   </div>
-                  <Table>
+                  <Table className="border">
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Date</TableHead>
-                        <TableHead className="text-center">Bags</TableHead>
-                        <TableHead className="text-right">Rate</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
-                        <TableHead className="text-right">Paid</TableHead>
-                        <TableHead className="text-right">Status</TableHead>
+                        <TableHead className="border">Date</TableHead>
+                        <TableHead className="text-center border">Bags</TableHead>
+                        <TableHead className="text-right border">Rate</TableHead>
+                        <TableHead className="text-right border">Total</TableHead>
+                        <TableHead className="text-right border">Paid</TableHead>
+                        <TableHead className="text-right border">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                         {statementData.transactions.map((t) => (
                             <TableRow key={t.id}>
-                                <TableCell>{format(t.createdAt, 'dd/MM/yy')}</TableCell>
-                                <TableCell className="text-center">{t.bags}</TableCell>
-                                <TableCell className="text-right">{t.pricePerBag.toFixed(2)}</TableCell>
-                                <TableCell className="text-right">{t.totalAmount.toFixed(2)}</TableCell>
-                                <TableCell className="text-right">{t.paid.toFixed(2)}</TableCell>
-                                <TableCell className="text-right">
+                                <TableCell className="border">{format(t.createdAt, 'dd/MM/yy')}</TableCell>
+                                <TableCell className="text-center border">{t.bags}</TableCell>
+                                <TableCell className="text-right border">{t.pricePerBag.toFixed(2)}</TableCell>
+                                <TableCell className="text-right border">{t.totalAmount.toFixed(2)}</TableCell>
+                                <TableCell className="text-right border">{t.paid.toFixed(2)}</TableCell>
+                                <TableCell className="text-right border">
                                   {t.pending <= 0 ? (
                                     <Badge variant="secondary" className='text-green-600'>Paid</Badge>
                                   ) : t.paid > 0 ? (
