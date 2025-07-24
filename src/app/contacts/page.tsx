@@ -66,6 +66,7 @@ import {
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { isFirebaseConfigured } from '@/lib/firebase';
+import { Badge } from '@/components/ui/badge';
 
 const defaultFormValues: CustomerData = {
   name: '',
@@ -372,6 +373,7 @@ export default function CustomersPage() {
                         <TableHead className="text-right">Rate</TableHead>
                         <TableHead className="text-right">Total</TableHead>
                         <TableHead className="text-right">Paid</TableHead>
+                        <TableHead className="text-right">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -382,6 +384,15 @@ export default function CustomersPage() {
                                 <TableCell className="text-right">{t.pricePerBag.toFixed(2)}</TableCell>
                                 <TableCell className="text-right">{t.totalAmount.toFixed(2)}</TableCell>
                                 <TableCell className="text-right">{t.paid.toFixed(2)}</TableCell>
+                                <TableCell className="text-right">
+                                  {t.pending <= 0 ? (
+                                    <Badge variant="secondary" className='text-green-600'>Paid</Badge>
+                                  ) : t.paid > 0 ? (
+                                    <Badge variant="outline">Partial</Badge>
+                                  ) : (
+                                    <Badge variant="destructive">Pending</Badge>
+                                  )}
+                                </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
