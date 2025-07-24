@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Loader2, Mail, KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { FirebaseError } from 'firebase/app';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -58,14 +59,29 @@ export default function LoginPage() {
       router.push('/');
     } catch (error: any) {
       console.error(error);
+       let description = 'An unexpected error occurred. Please try again.';
+      if (error instanceof FirebaseError) {
+        switch (error.code) {
+          case 'auth/user-not-found':
+            description = 'No account found with this email address.';
+            break;
+          case 'auth/wrong-password':
+            description = 'Incorrect password. Please try again.';
+            break;
+          case 'auth/invalid-credential':
+             description = 'Invalid credentials. Please check your email and password.';
+             break;
+          case 'auth/invalid-email':
+            description = 'The email address is not valid.';
+            break;
+          default:
+            description = error.message;
+        }
+      }
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message || 'An unexpected error occurred. Please try again.',
-      });
-      form.setError('password', {
-        type: 'manual',
-        message: 'Invalid email or password.',
+        description: description,
       });
     }
     setIsLoading(false);
