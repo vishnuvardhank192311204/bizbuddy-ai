@@ -1,3 +1,4 @@
+'use client';
 
 import { onAuthChange } from '@/services/authService';
 import {

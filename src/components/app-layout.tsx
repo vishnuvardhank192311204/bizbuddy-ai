@@ -31,7 +31,7 @@ import {
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/auth.tsx';
 import { signOutUser } from '@/services/authService';
 import { Button } from '@/components/ui/button';
 import {

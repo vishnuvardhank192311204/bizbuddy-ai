@@ -6,7 +6,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { AuthUserProvider } from '@/lib/auth';
+import { AuthUserProvider } from '@/lib/auth.tsx';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],

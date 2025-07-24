@@ -13,7 +13,7 @@ import { subscribeToCustomers, type Customer } from '@/services/customerService'
 import { subscribeToPayouts, type Payout } from '@/services/payoutService';
 import { useToast } from '@/hooks/use-toast';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/auth.tsx';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -465,4 +465,3 @@ export default function Home() {
     </div>
   );
 }
-
