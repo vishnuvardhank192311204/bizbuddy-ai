@@ -174,6 +174,10 @@ export default function Home() {
       },
       (error) => {
         console.error("Error fetching customers for dashboard:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Failed to load customer data',
+        });
         setIsLoading(false);
       }
     );
@@ -185,6 +189,10 @@ export default function Home() {
       },
       (error) => {
         console.error("Error fetching payouts for dashboard:", error);
+         toast({
+            variant: 'destructive',
+            title: 'Failed to load payout data',
+        });
         setIsLoading(false);
       }
     );
@@ -193,7 +201,7 @@ export default function Home() {
       unsubscribeCustomers();
       unsubscribePayouts();
     };
-  }, [isLoading]);
+  }, [isLoading, toast]);
   
   useEffect(() => {
     if (isLoading) {
