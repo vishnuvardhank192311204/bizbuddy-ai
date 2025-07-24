@@ -1,8 +1,9 @@
+
 'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -24,10 +25,14 @@ import {
   History,
   Users,
   Settings,
+  LogOut,
 } from 'lucide-react';
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useAuth } from '@/contexts/auth-context';
+import { Button } from './ui/button';
+import { signOutUser } from '@/services/authService';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -56,6 +61,31 @@ function FirebaseNotConfiguredWarning() {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading } = useAuth();
+  
+  const handleSignOut = async () => {
+    await signOutUser();
+    router.push('/login');
+  };
+
+  const isAuthPage = ['/login', '/signup', '/home'].includes(pathname);
+
+  React.useEffect(() => {
+    if (!loading && !user && !isAuthPage) {
+      router.push('/login');
+    }
+  }, [user, loading, router, isAuthPage]);
+
+
+  if (loading) {
+    return <div className="flex items-center justify-center h-screen">Loading...</div>;
+  }
+  
+  if (isAuthPage) {
+    return <main className="flex-1">{children}</main>;
+  }
+
 
   const getCurrentPageTitle = () => {
     const allItems = [...menuItems, { href: '/settings', label: 'Settings', icon: Settings }];
@@ -106,6 +136,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   <span>Settings</span>
                 </Link>
               </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton onClick={handleSignOut} tooltip={{children: 'Sign Out', side: 'right'}}>
+                    <LogOut />
+                    <span>Sign Out</span>
+                </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

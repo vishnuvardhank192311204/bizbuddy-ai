@@ -34,6 +34,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
+import { useAuth } from '@/contexts/auth-context';
 
 type RecentTransaction = {
   id: string;
@@ -156,11 +157,17 @@ function DashboardSkeleton() {
 export default function Home() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [payouts, setPayouts] = useState<Payout[]>([]);
+  const { user, loading: authLoading } = useAuth();
   const [isDataLoading, setIsDataLoading] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+        router.push('/home');
+        return;
+    };
     if (!isFirebaseConfigured) {
       setIsDataLoading(false);
       return;
@@ -200,10 +207,10 @@ export default function Home() {
       unsubscribeCustomers();
       unsubscribePayouts();
     };
-  }, [isDataLoading, toast, router]);
+  }, [user, authLoading, isDataLoading, toast, router]);
   
   useEffect(() => {
-    if (isDataLoading) {
+    if (isDataLoading || authLoading) {
       return;
     }
 
@@ -235,7 +242,7 @@ export default function Home() {
     }
     
     localStorage.setItem('lastVisited', now.toISOString());
-  }, [isDataLoading, customers, payouts, toast]);
+  }, [isDataLoading, authLoading, customers, payouts, toast]);
 
   const metrics = useMemo(() => {
     const totalCustomers = customers.length;
@@ -290,9 +297,12 @@ export default function Home() {
   }, [customers]);
 
 
-  if (isDataLoading) {
+  if (authLoading || isDataLoading) {
     return <DashboardSkeleton />;
   }
+  
+  if (!user) return null;
+
 
   return (
     <div className="flex min-h-screen w-full flex-col">
