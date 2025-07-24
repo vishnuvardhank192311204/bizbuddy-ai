@@ -1,5 +1,6 @@
+
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getFirestore, enableIndexedDbPersistence, CACHE_SIZE_UNLIMITED, Firestore } from "firebase/firestore";
+import { getFirestore, Firestore } from "firebase/firestore";
 import { getAuth, Auth } from "firebase/auth";
 
 const firebaseConfig = {
@@ -11,22 +12,11 @@ const firebaseConfig = {
   appId: "1:844734083377:web:4699f81ff27837095c8010",
 };
 
+// Initialize Firebase
+const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db: Firestore = getFirestore(app);
+const auth: Auth = getAuth(app);
+
 export const isFirebaseConfigured = !!firebaseConfig.projectId;
 
-const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth: Auth = getAuth(app);
-const db: Firestore = getFirestore(app);
-
-if (typeof window !== 'undefined') {
-  try {
-    enableIndexedDbPersistence(db, { cacheSizeBytes: CACHE_SIZE_UNLIMITED });
-  } catch (err: any) {
-      if (err.code == 'failed-precondition') {
-        console.warn('Firebase persistence failed: multiple tabs open.');
-      } else if (err.code == 'unimplemented') {
-        console.warn('Firebase persistence not available in this browser.');
-      }
-  }
-}
-
-export { db, auth };
+export { db, auth, app };
