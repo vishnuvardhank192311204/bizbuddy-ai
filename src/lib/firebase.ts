@@ -3,12 +3,12 @@ import { getFirestore, enableIndexedDbPersistence, CACHE_SIZE_UNLIMITED } from "
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyDlD0WT_XMmXFEdQOrAZACeVvvSyKSktas",
+  authDomain: "bizbuddy-ai-h7mck.firebaseapp.com",
+  projectId: "bizbuddy-ai-h7mck",
+  storageBucket: "bizbuddy-ai-h7mck.firebasestorage.app",
+  messagingSenderId: "844734083377",
+  appId: "1:844734083377:web:4699f81ff27837095c8010",
 };
 
 export const isFirebaseConfigured = !!firebaseConfig.projectId;
