@@ -326,7 +326,7 @@ export default function CustomersPage() {
               <div className="relative isolate overflow-hidden border rounded-lg p-6">
                 <div className="absolute inset-0 -z-10 flex items-center justify-center">
                   <Logo
-                    className="pointer-events-none h-96 w-96 opacity-5 text-foreground"
+                    className="pointer-events-none h-96 w-96 opacity-10 text-foreground"
                   />
                 </div>
                 <div className="space-y-6 text-sm">
