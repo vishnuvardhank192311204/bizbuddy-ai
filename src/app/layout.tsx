@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { PT_Sans } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -18,6 +18,9 @@ const ptSans = PT_Sans({
 export const metadata: Metadata = {
   title: 'AHOBILESHWARA FOOD PRODUCTS',
   description: 'Your AI-powered business assistant',
+};
+
+export const viewport: Viewport = {
   themeColor: '#38a7d6',
 };
 
