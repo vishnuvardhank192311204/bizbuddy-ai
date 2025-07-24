@@ -6,6 +6,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { AuthProvider } from '@/contexts/auth-context';
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -33,7 +34,9 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={cn('font-body', ptSans.variable)}>
         <AuthProvider>
-          <AppLayout>{children}</AppLayout>
+          <SidebarProvider>
+            <AppLayout>{children}</AppLayout>
+          </SidebarProvider>
         </AuthProvider>
         <Toaster />
       </body>
