@@ -323,13 +323,21 @@ export default function CustomersPage() {
             description: 'Web Share API is not supported in your browser.',
           });
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error sharing:', error);
-        toast({
+        if (error.name === 'NotAllowedError') {
+          toast({
+            variant: 'destructive',
+            title: 'Share Permission Denied',
+            description: 'You need to grant permission to share content.',
+          });
+        } else {
+          toast({
             variant: 'destructive',
             title: 'Error sharing bill',
             description: 'An unexpected error occurred while trying to share.',
-        });
+          });
+        }
       }
     }
   };
