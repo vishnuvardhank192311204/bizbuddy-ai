@@ -24,6 +24,7 @@ import {
   TrendingUp,
   AlertTriangle,
   History,
+  Users,
 } from 'lucide-react';
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -33,6 +34,7 @@ const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/important-dates', label: 'Important Dates', icon: CalendarClock },
   { href: '/contacts', label: 'Transaction History', icon: History },
+  { href: '/customers', label: 'Customers', icon: Users },
   { href: '/payouts', label: 'Payouts', icon: Banknote },
   { href: '/pending-payments', label: 'Pending Payments', icon: Hourglass },
   { href: '/received-amount', label: 'Received Amount', icon: TrendingUp },

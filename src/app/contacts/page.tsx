@@ -94,7 +94,11 @@ export default function CustomersPage() {
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [statementData, setStatementData] = React.useState<StatementData | null>(null);
   const [deletingCustomer, setDeletingCustomer] = React.useState<Customer | null>(null);
-  const [filter, setFilter] = React.useState('all');
+  
+  const customerNameFilter = searchParams.get('customerName');
+  const customerPhoneFilter = searchParams.get('customerPhone');
+
+  const [filter, setFilter] = React.useState(customerNameFilter ? 'all' : 'pending');
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -123,16 +127,23 @@ export default function CustomersPage() {
 
 
   const { filteredCustomers, totalPending } = React.useMemo(() => {
-    const pendingCustomers = customers.filter(
+    let customersToFilter = customers;
+    
+    if (customerNameFilter && customerPhoneFilter) {
+      customersToFilter = customers.filter(c => c.name === customerNameFilter && c.phone === customerPhoneFilter);
+    }
+
+    const pendingCustomers = customersToFilter.filter(
       (customer) => customer.pending > 0
     );
+
     if (filter === 'pending') {
       const total = pendingCustomers.reduce((sum, c) => sum + c.pending, 0);
       return { filteredCustomers: pendingCustomers, totalPending: total };
     }
-    const allTotalPending = customers.reduce((sum, c) => sum + c.pending, 0);
-    return { filteredCustomers: customers, totalPending: allTotalPending };
-  }, [customers, filter]);
+    const allTotalPending = customersToFilter.reduce((sum, c) => sum + c.pending, 0);
+    return { filteredCustomers: customersToFilter, totalPending: allTotalPending };
+  }, [customers, filter, customerNameFilter, customerPhoneFilter]);
 
   const form = useForm<CustomerData>({
     resolver: zodResolver(CustomerFormSchema),
@@ -369,7 +380,9 @@ export default function CustomersPage() {
           <div>
             <CardTitle>Transaction History</CardTitle>
             <CardDescription>
-              {filter === 'all'
+              {customerNameFilter
+                ? `Showing transactions for ${customerNameFilter}.`
+                : filter === 'all'
                 ? 'View, add, and manage all business transactions.'
                 : `Found ${
                     filteredCustomers.length
@@ -379,6 +392,7 @@ export default function CustomersPage() {
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
+            {!customerNameFilter && (
             <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
               <Button
                 variant={filter === 'all' ? 'secondary' : 'ghost'}
@@ -397,6 +411,7 @@ export default function CustomersPage() {
                 Pending
               </Button>
             </div>
+            )}
             <Button onClick={handleAddClick}>
               <PlusCircle className="mr-2" /> Add Transaction
             </Button>
@@ -456,7 +471,7 @@ export default function CustomersPage() {
               {filteredCustomers.length === 0 && !isLoading && (
                   <div className="text-center py-12 text-muted-foreground">
                       <p>No transactions found.</p>
-                      {filter === 'all' ? (
+                      {filter === 'all' && !customerNameFilter ? (
                         <p className="text-sm">Click "Add Transaction" to get started.</p>
                       ) : (
                         <p className="text-sm">No customers with pending payments found.</p>

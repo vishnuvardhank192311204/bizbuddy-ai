@@ -1,3 +1,4 @@
+
 import { db, isFirebaseConfigured } from '@/lib/firebase';
 import {
   collection,
@@ -9,6 +10,9 @@ import {
   orderBy,
   Timestamp,
   onSnapshot,
+  where,
+  getDocs,
+  writeBatch,
 } from 'firebase/firestore';
 import { z } from 'zod';
 
@@ -90,6 +94,39 @@ export const updateCustomer = async (id: string, customerData: Partial<CustomerD
     const customerDoc = doc(db, 'customers', id);
     await updateDoc(customerDoc, customerData);
 };
+
+export const updateCustomerContact = async (
+  originalName: string,
+  originalPhone: string,
+  newName: string,
+  newPhone: string
+): Promise<void> => {
+  if (!isFirebaseConfigured) {
+    throw new Error('Firebase is not configured.');
+  }
+
+  const customersCollection = collection(db, 'customers');
+  const q = query(
+    customersCollection,
+    where('name', '==', originalName),
+    where('phone', '==', originalPhone)
+  );
+
+  const querySnapshot = await getDocs(q);
+  
+  if (querySnapshot.empty) {
+    console.log("No matching customer transactions found to update.");
+    return;
+  }
+
+  const batch = writeBatch(db);
+  querySnapshot.forEach((doc) => {
+    batch.update(doc.ref, { name: newName, phone: newPhone });
+  });
+
+  await batch.commit();
+};
+
 
 export const deleteCustomer = async (id: string): Promise<void> => {
     if (!isFirebaseConfigured) {
