@@ -323,7 +323,7 @@ export default function CustomersPage() {
             description: 'Web Share API is not supported in your browser.',
           });
         }
-      } catch (error) => {
+      } catch (error) {
         console.error('Error sharing:', error);
         toast({
             variant: 'destructive',
