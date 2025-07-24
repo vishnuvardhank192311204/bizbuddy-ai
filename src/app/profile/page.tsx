@@ -28,7 +28,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { changePassword } from '@/services/authService';
 
 const FormSchema = z.object({
-  newPassword: z.string().min(6, 'Password must be at least 6 characters.'),
+  newPassword: z.string().min(10, 'Password must be at least 10 characters.'),
   confirmPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Passwords don't match",

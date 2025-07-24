@@ -31,7 +31,7 @@ import { signUpUser } from '@/services/authService';
 
 const FormSchema = z.object({
   email: z.string().email('Please enter a valid email address.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  password: z.string().min(10, 'Password must be at least 10 characters.'),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
