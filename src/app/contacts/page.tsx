@@ -469,49 +469,51 @@ export default function CustomersPage() {
             </div>
           ) : (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead className="text-center">Bags</TableHead>
-                    <TableHead className="text-right">Price/Bag</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="text-right">Paid</TableHead>
-                    <TableHead className="text-right">Pending</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredCustomers.map((customer) => (
-                    <TableRow key={customer.id}>
-                      <TableCell>
-                        <div className="font-medium">{customer.name}</div>
-                      </TableCell>
-                      <TableCell>{customer.phone}</TableCell>
-                      <TableCell className="text-center">{customer.bags}</TableCell>
-                      <TableCell className="text-right">{customer.pricePerBag.toFixed(2)}</TableCell>
-                      <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
-                      <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
-                      <TableCell className="text-right">{customer.pending.toFixed(2)}</TableCell>
-                      <TableCell className="text-right space-x-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
-                          <Receipt className="w-4 h-4" />
-                          <span className="sr-only">View Bill</span>
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(customer)}>
-                          <Pencil className="w-4 h-4" />
-                          <span className="sr-only">Edit</span>
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => setDeletingCustomer(customer)}>
-                          <Trash2 className="w-4 h-4" />
-                          <span className="sr-only">Delete</span>
-                        </Button>
-                      </TableCell>
+              <div className="border rounded-md">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Customer</TableHead>
+                      <TableHead>Contact</TableHead>
+                      <TableHead className="text-center">Bags</TableHead>
+                      <TableHead className="text-right">Price/Bag</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="text-right">Paid</TableHead>
+                      <TableHead className="text-right">Pending</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredCustomers.map((customer) => (
+                      <TableRow key={customer.id}>
+                        <TableCell>
+                          <div className="font-medium">{customer.name}</div>
+                        </TableCell>
+                        <TableCell>{customer.phone}</TableCell>
+                        <TableCell className="text-center">{customer.bags}</TableCell>
+                        <TableCell className="text-right">{customer.pricePerBag.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">{customer.pending.toFixed(2)}</TableCell>
+                        <TableCell className="text-right space-x-2">
+                          <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
+                            <Receipt className="w-4 h-4" />
+                            <span className="sr-only">View Bill</span>
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleEditClick(customer)}>
+                            <Pencil className="w-4 h-4" />
+                            <span className="sr-only">Edit</span>
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => setDeletingCustomer(customer)}>
+                            <Trash2 className="w-4 h-4" />
+                            <span className="sr-only">Delete</span>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
               {filteredCustomers.length === 0 && !isLoading && (
                   <div className="text-center py-12 text-muted-foreground">
                       <p>No transactions found.</p>
