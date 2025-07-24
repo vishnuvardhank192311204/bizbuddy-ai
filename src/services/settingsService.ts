@@ -9,6 +9,7 @@ export const SettingsFormSchema = z.object({
   addressLine2: z.string().optional(),
   city: z.string().optional(),
   zipCode: z.string().optional(),
+  gstin: z.string().optional(),
 });
 
 export type SettingsData = z.infer<typeof SettingsFormSchema>;
@@ -37,7 +38,8 @@ export const getSettings = async (): Promise<SettingsData | null> => {
         addressLine1: 'Periyapalayam',
         addressLine2: 'Enambakkam rd,',
         city: 'Chennai',
-        zipCode: '601102.'
+        zipCode: '601102.',
+        gstin: 'YOUR_GSTIN_HERE'
     };
   }
   const docSnap = await getDoc(docRef);
@@ -46,4 +48,3 @@ export const getSettings = async (): Promise<SettingsData | null> => {
   }
   return null;
 };
-

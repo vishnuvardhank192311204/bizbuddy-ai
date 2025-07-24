@@ -45,6 +45,7 @@ export default function SettingsPage() {
       addressLine2: '',
       city: '',
       zipCode: '',
+      gstin: '',
     },
   });
 
@@ -124,6 +125,10 @@ export default function SettingsPage() {
                             <div className="h-10 w-full bg-muted rounded-md"></div>
                         </div>
                     </div>
+                    <div className="space-y-2">
+                        <div className="h-4 w-24 bg-muted rounded"></div>
+                        <div className="h-10 w-full bg-muted rounded-md"></div>
+                    </div>
                 </div>
             ) : (
                 <>
@@ -194,6 +199,19 @@ export default function SettingsPage() {
                         )}
                     />
                     </div>
+                     <FormField
+                        control={form.control}
+                        name="gstin"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>GSTIN</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., 29GGGGG1314G1Z4" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                 </>
             )}
           </CardContent>
@@ -213,4 +231,3 @@ export default function SettingsPage() {
     </Card>
   );
 }
-

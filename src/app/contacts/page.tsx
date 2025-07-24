@@ -340,6 +340,7 @@ export default function CustomersPage() {
                         <p className="text-muted-foreground">
                           {statementData.companyDetails.city} {statementData.companyDetails.zipCode}
                         </p>
+                         {statementData.companyDetails.gstin && <p className="text-muted-foreground font-medium mt-2">GSTIN: {statementData.companyDetails.gstin}</p>}
                       </div>
                     ) : (
                       <div>
@@ -654,4 +655,3 @@ export default function CustomersPage() {
     </>
   );
 }
-
