@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, User, KeyRound } from 'lucide-react';
+import { Loader2, Mail, KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -26,10 +27,11 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { signInUser, sendPasswordReset } from '@/services/authService';
 
 const FormSchema = z.object({
-  username: z.string().min(2, 'Username must be at least 2 characters.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  email: z.string().email('Please enter a valid email address.'),
+  password: z.string().min(1, 'Password is required.'),
 });
 
 export default function LoginPage() {
@@ -40,35 +42,60 @@ export default function LoginPage() {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      username: '',
+      email: '',
       password: '',
     },
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    if (data.username === 'admin' && data.password === 'password') {
+    try {
+      await signInUser(data.email, data.password);
       toast({
         title: 'Login Successful',
-        description: 'Welcome back, admin!',
+        description: 'Welcome back!',
       });
       router.push('/');
-    } else {
+    } catch (error: any) {
+      console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Invalid Credentials',
-        description: 'Please use "admin" and "password" to log in.',
+        title: 'Login Failed',
+        description: error.message || 'An unexpected error occurred. Please try again.',
       });
-      form.clearErrors();
-      form.setError('username', { type: 'manual' });
       form.setError('password', {
         type: 'manual',
-        message: 'Invalid username or password.',
+        message: 'Invalid email or password.',
       });
     }
     setIsLoading(false);
+  }
+
+  const handlePasswordReset = async () => {
+    const email = form.getValues('email');
+    if (!email) {
+      toast({
+        variant: 'destructive',
+        title: 'Email required',
+        description: 'Please enter your email address to reset your password.',
+      });
+      form.setError('email', { message: 'Please enter your email to reset password.'})
+      return;
+    }
+
+    try {
+      await sendPasswordReset(email);
+      toast({
+        title: 'Password Reset Email Sent',
+        description: 'Please check your inbox to reset your password.',
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Send Reset Email',
+        description: error.message || 'Please check the email address and try again.',
+      });
+    }
   }
 
   return (
@@ -78,26 +105,23 @@ export default function LoginPage() {
           <CardHeader>
             <CardTitle>Login</CardTitle>
             <CardDescription>
-              Enter your credentials to access your account.
-              <br />
-              Use <strong>admin</strong> and <strong>password</strong> to log in.
+              Enter your email and password to access your account.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
               control={form.control}
-              name="username"
+              name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Username</FormLabel>
+                  <FormLabel>Email</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
-                        placeholder="admin"
+                        placeholder="you@example.com"
                         {...field}
                         className="pl-9"
-                        suppressHydrationWarning
                       />
                     </div>
                   </FormControl>
@@ -111,15 +135,14 @@ export default function LoginPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
+                   <FormControl>
                     <div className="relative">
-                      <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        placeholder="password"
+                       <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                       <Input
+                        placeholder="••••••••"
                         type="password"
                         {...field}
                         className="pl-9"
-                        suppressHydrationWarning
                       />
                     </div>
                   </FormControl>
@@ -127,16 +150,26 @@ export default function LoginPage() {
                 </FormItem>
               )}
             />
+             <div className="text-sm text-right">
+              <button type="button" onClick={handlePasswordReset} className="text-primary hover:underline">
+                Forgot Password?
+              </button>
+            </div>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex flex-col gap-4">
             <Button
               type="submit"
               disabled={isLoading}
               className="w-full"
-              suppressHydrationWarning
             >
               {isLoading ? <Loader2 className="animate-spin" /> : 'Login'}
             </Button>
+            <p className="text-sm text-center text-muted-foreground">
+              Don&apos;t have an account?{' '}
+              <Link href="/signup" className="text-primary hover:underline">
+                Sign up
+              </Link>
+            </p>
           </CardFooter>
         </form>
       </Form>
