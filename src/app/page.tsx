@@ -10,9 +10,10 @@ import {
   Users,
   ArrowRightLeft,
 } from 'lucide-react';
-import { getCustomers, type Customer } from '@/services/customerService';
-import { getPayouts, type Payout } from '@/services/payoutService';
+import { subscribeToCustomers, type Customer } from '@/services/customerService';
+import { subscribeToPayouts, type Payout } from '@/services/payoutService';
 import { useToast } from '@/hooks/use-toast';
+import { isFirebaseConfigured } from '@/lib/firebase';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -160,24 +161,39 @@ export default function Home() {
   const { toast } = useToast();
   const router = useRouter();
 
-  const fetchDashboardData = useCallback(async () => {
-    try {
-      const [fetchedCustomers, fetchedPayouts] = await Promise.all([
-        getCustomers(),
-        getPayouts(),
-      ]);
-      setCustomers(fetchedCustomers);
-      setPayouts(fetchedPayouts);
-    } catch (error) {
-      console.error("Error fetching data for dashboard:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+    if (!isFirebaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
+
+    const unsubscribeCustomers = subscribeToCustomers(
+      (fetchedCustomers) => {
+        setCustomers(fetchedCustomers);
+        if (payouts.length > 0 || !isLoading) setIsLoading(false);
+      },
+      (error) => {
+        console.error("Error fetching customers for dashboard:", error);
+        setIsLoading(false);
+      }
+    );
+
+    const unsubscribePayouts = subscribeToPayouts(
+      (fetchedPayouts) => {
+        setPayouts(fetchedPayouts);
+        if (customers.length > 0 || !isLoading) setIsLoading(false);
+      },
+      (error) => {
+        console.error("Error fetching payouts for dashboard:", error);
+        setIsLoading(false);
+      }
+    );
+
+    return () => {
+      unsubscribeCustomers();
+      unsubscribePayouts();
+    };
+  }, []);
   
   useEffect(() => {
     if (isLoading) {

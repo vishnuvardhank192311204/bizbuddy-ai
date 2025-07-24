@@ -1,7 +1,6 @@
 import { db, isFirebaseConfigured } from '@/lib/firebase';
 import {
   collection,
-  getDocs,
   addDoc,
   updateDoc,
   deleteDoc,
@@ -9,6 +8,7 @@ import {
   query,
   orderBy,
   Timestamp,
+  onSnapshot,
 } from 'firebase/firestore';
 import { z } from 'zod';
 
@@ -27,17 +27,6 @@ const PayoutSchema = PayoutFormSchema.extend({
 export type PayoutData = z.infer<typeof PayoutFormSchema>;
 export type Payout = z.infer<typeof PayoutSchema>;
 
-let mockPayouts: Payout[] = [];
-
-if (!isFirebaseConfigured) {
-    const now = new Date();
-    mockPayouts = [
-        { id: 'mock-payout-1', description: 'Office Supplies (Sample)', amount: 150.75, payoutDate: new Date(new Date().setDate(now.getDate() - 2)) },
-        { id: 'mock-payout-2', description: 'Marketing Campaign (Sample)', amount: 500.00, payoutDate: new Date(new Date().setDate(now.getDate() - 1)) },
-    ]
-}
-
-
 const fromFirestore = (doc: any): Payout => {
   const data = doc.data();
   return {
@@ -48,23 +37,40 @@ const fromFirestore = (doc: any): Payout => {
   };
 };
 
-export const getPayouts = async (): Promise<Payout[]> => {
-    if (!isFirebaseConfigured) return Promise.resolve([...mockPayouts].sort((a,b) => b.payoutDate.getTime() - a.payoutDate.getTime()));
+export const subscribeToPayouts = (
+  callback: (payouts: Payout[]) => void,
+  onError: (error: Error) => void
+) => {
+  if (!isFirebaseConfigured) {
+    const now = new Date();
+    const mockPayouts: Payout[] = [
+        { id: 'mock-payout-1', description: 'Office Supplies (Sample)', amount: 150.75, payoutDate: new Date(new Date().setDate(now.getDate() - 2)) },
+        { id: 'mock-payout-2', description: 'Marketing Campaign (Sample)', amount: 500.00, payoutDate: new Date(new Date().setDate(now.getDate() - 1)) },
+    ].sort((a,b) => b.payoutDate.getTime() - a.payoutDate.getTime());
+    callback(mockPayouts);
+    return () => {}; // Return an empty unsubscribe function
+  }
 
-    const payoutsCollection = collection(db, 'payouts');
-    const q = query(payoutsCollection, orderBy('payoutDate', 'desc'));
-    const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(fromFirestore);
+  const payoutsCollection = collection(db, 'payouts');
+  const q = query(payoutsCollection, orderBy('payoutDate', 'desc'));
+  
+  const unsubscribe = onSnapshot(q, 
+    (querySnapshot) => {
+      const payouts = querySnapshot.docs.map(fromFirestore);
+      callback(payouts);
+    },
+    (error) => {
+      console.error("Error subscribing to payouts:", error);
+      onError(error);
+    }
+  );
+
+  return unsubscribe;
 };
 
 export const addPayout = async (payoutData: PayoutData): Promise<string> => {
     if (!isFirebaseConfigured) {
-        const newPayout: Payout = {
-            id: new Date().toISOString(),
-            ...payoutData,
-        };
-        mockPayouts.unshift(newPayout);
-        return Promise.resolve(newPayout.id);
+      throw new Error("Firebase is not configured.");
     }
     const payoutsCollection = collection(db, 'payouts');
     const docRef = await addDoc(payoutsCollection, {
@@ -76,11 +82,7 @@ export const addPayout = async (payoutData: PayoutData): Promise<string> => {
 
 export const updatePayout = async (id: string, payoutData: Partial<PayoutData>): Promise<void> => {
     if (!isFirebaseConfigured) {
-        mockPayouts = mockPayouts.map(p => p.id === id ? { ...p, ...payoutData, id: p.id, payoutDate: p.payoutDate } : p);
-        if (payoutData.payoutDate) {
-            mockPayouts = mockPayouts.map(p => p.id === id ? { ...p, payoutDate: payoutData.payoutDate! } : p);
-        }
-        return Promise.resolve();
+      throw new Error("Firebase is not configured.");
     }
     const payoutDoc = doc(db, 'payouts', id);
     const dataToUpdate: any = { ...payoutData };
@@ -92,8 +94,7 @@ export const updatePayout = async (id: string, payoutData: Partial<PayoutData>):
 
 export const deletePayout = async (id: string): Promise<void> => {
     if (!isFirebaseConfigured) {
-        mockPayouts = mockPayouts.filter(p => p.id !== id);
-        return Promise.resolve();
+        throw new Error("Firebase is not configured.");
     }
     const payoutDoc = doc(db, 'payouts', id);
     await deleteDoc(payoutDoc);

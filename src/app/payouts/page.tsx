@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,13 +9,13 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 import {
-  getPayouts,
   addPayout,
   updatePayout,
   deletePayout,
   type Payout,
   type PayoutData,
   PayoutFormSchema,
+  subscribeToPayouts,
 } from '@/services/payoutService';
 
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import { isFirebaseConfigured } from '@/lib/firebase';
 
 const defaultFormValues: PayoutData = {
   description: '',
@@ -83,26 +85,29 @@ export default function PayoutsPage() {
   const [deletingPayout, setDeletingPayout] = React.useState<Payout | null>(null);
   const { toast } = useToast();
 
-  const fetchPayouts = React.useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const fetchedPayouts = await getPayouts();
-      setPayouts(fetchedPayouts);
-    } catch (error) {
-      console.error('Error fetching payouts:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Failed to load payouts',
-        description: 'An unexpected error occurred. Please try again.',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
   React.useEffect(() => {
-    fetchPayouts();
-  }, [fetchPayouts]);
+    if (!isFirebaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
+    const unsubscribe = subscribeToPayouts(
+      (fetchedPayouts) => {
+        setPayouts(fetchedPayouts);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching payouts:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to load payouts',
+          description: 'An unexpected error occurred. Please try again.',
+        });
+        setIsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [toast]);
 
   const form = useForm<PayoutData>({
     resolver: zodResolver(PayoutFormSchema),
@@ -127,73 +132,34 @@ export default function PayoutsPage() {
   
   async function onSubmit(data: PayoutData) {
     setIsSubmitting(true);
+    setDialogOpen(false);
 
-    if (editingPayout) {
-      const originalPayouts = payouts;
-      
-      setPayouts((prev) => {
-        const updated = prev.map((p) =>
-          p.id === editingPayout.id ? { ...p, ...data, id: p.id } : p
-        );
-        return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
-      });
-
-      setDialogOpen(false);
-      
-      updatePayout(editingPayout.id, data)
-        .then(() => {
-          toast({ title: 'Payout updated successfully' });
-        })
-        .catch((error) => {
-          console.error('Failed to update payout:', error);
-          toast({
+    try {
+        if (editingPayout) {
+            await updatePayout(editingPayout.id, data);
+            toast({ title: 'Payout updated successfully' });
+        } else {
+            await addPayout(data);
+            toast({ title: 'Payout added successfully' });
+        }
+    } catch (error) {
+        console.error('Failed to save payout:', error);
+        toast({
             variant: 'destructive',
-            title: 'Failed to save changes',
-            description: 'Your changes were not saved. Please try again.',
-          });
-          setPayouts(originalPayouts);
+            title: 'Failed to save payout',
+            description: 'An unexpected error occurred. Please try again.',
         });
-    } else {
-      const tempId = `temp-${Date.now()}`;
-      const newPayout: Payout = {
-        id: tempId,
-        ...data,
-      };
-      
-      setPayouts((prev) => {
-          const updated = [newPayout, ...prev];
-          return updated.sort((a, b) => b.payoutDate.getTime() - a.payoutDate.getTime());
-      });
-      setDialogOpen(false);
-
-      addPayout(data)
-        .then((newId) => {
-          setPayouts((prev) =>
-            prev.map((p) => (p.id === tempId ? { ...p, id: newId } : p))
-          );
-          toast({ title: 'Payout added successfully' });
-        })
-        .catch((error) => {
-          console.error('Failed to add payout:', error);
-          toast({
-            variant: 'destructive',
-            title: 'Failed to add payout',
-            description: 'Payout was not saved. Please try again.',
-          });
-          setPayouts((prev) => prev.filter((p) => p.id !== tempId));
-        });
+    } finally {
+        setEditingPayout(null);
+        form.reset(defaultFormValues);
+        setIsSubmitting(false);
     }
-    
-    setEditingPayout(null);
-    form.reset(defaultFormValues);
-    setIsSubmitting(false);
   }
 
   async function handleDeleteConfirm() {
     if (deletingPayout) {
       try {
         await deletePayout(deletingPayout.id);
-        setPayouts((prev) => prev.filter((p) => p.id !== deletingPayout.id));
         toast({ title: 'Payout deleted' });
         setDeletingPayout(null);
       } catch (error) {
@@ -203,7 +169,6 @@ export default function PayoutsPage() {
           title: 'Failed to delete payout',
           description: 'An unexpected error occurred. Please try again.',
         });
-        fetchPayouts();
       }
     }
   }

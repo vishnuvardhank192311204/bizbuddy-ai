@@ -11,13 +11,13 @@ import { Logo } from '@/components/icons';
 import { format } from 'date-fns';
 
 import {
-  getCustomers,
   addCustomer,
   updateCustomer,
   deleteCustomer,
   type Customer,
   type CustomerData,
   CustomerFormSchema,
+  subscribeToCustomers,
 } from '@/services/customerService';
 
 import { Button } from '@/components/ui/button';
@@ -64,6 +64,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import { isFirebaseConfigured } from '@/lib/firebase';
 
 const defaultFormValues: CustomerData = {
   name: '',
@@ -96,26 +97,31 @@ export default function CustomersPage() {
   const [filter, setFilter] = React.useState('all');
   const { toast } = useToast();
 
-  const fetchCustomers = React.useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const fetchedCustomers = await getCustomers();
-      setCustomers(fetchedCustomers);
-    } catch (error) {
-      console.error('Error fetching customers:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Failed to load customers',
-        description: 'An unexpected error occurred. Please try again.',
-      });
-    } finally {
-      setIsLoading(false);
+  React.useEffect(() => {
+    if (!isFirebaseConfigured) {
+        setIsLoading(false);
+        // In demo mode, we won't set up a subscription
+        return;
     }
+    const unsubscribe = subscribeToCustomers(
+      (fetchedCustomers) => {
+        setCustomers(fetchedCustomers);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching customers:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to load customers',
+          description: 'An unexpected error occurred. Please try again.',
+        });
+        setIsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
   }, [toast]);
 
-  React.useEffect(() => {
-    fetchCustomers();
-  }, [fetchCustomers]);
 
   const { filteredCustomers, totalPending } = React.useMemo(() => {
     const pendingCustomers = customers.filter(
@@ -225,68 +231,34 @@ export default function CustomersPage() {
 
   async function onSubmit(data: CustomerData) {
     setIsSubmitting(true);
-
-    if (editingCustomer) {
-      const originalCustomers = customers;
-
-      setCustomers((prev) =>
-        prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...data, id: c.id, createdAt: c.createdAt } : c))
-      );
-      
-      setDialogOpen(false);
-      
-      updateCustomer(editingCustomer.id, data)
-        .then(() => {
-          toast({ title: 'Transaction updated successfully' });
-        })
-        .catch((error) => {
-          console.error('Failed to update customer:', error);
-          toast({
-            variant: 'destructive',
-            title: 'Failed to save changes',
-            description: 'Your changes were not saved. Please try again.',
-          });
-          setCustomers(originalCustomers);
-        });
-    } else {
-      const tempId = `temp-${Date.now()}`;
-      const newCustomer: Customer = {
-        id: tempId,
-        ...data,
-        createdAt: new Date(),
-      };
-      
-      setCustomers((prev) => [newCustomer, ...prev]);
-      setDialogOpen(false);
-
-      addCustomer(data)
-        .then((newId) => {
-          setCustomers((prev) =>
-            prev.map((c) => (c.id === tempId ? { ...c, id: newId } : c))
-          );
-          toast({ title: 'Transaction added successfully' });
-        })
-        .catch((error) => {
-          console.error('Failed to add customer:', error);
-          toast({
-            variant: 'destructive',
-            title: 'Failed to add transaction',
-            description: 'Transaction was not saved. Please try again.',
-          });
-          setCustomers((prev) => prev.filter((c) => c.id !== tempId));
-        });
-    }
+    setDialogOpen(false);
     
-    setEditingCustomer(null);
-    form.reset(defaultFormValues);
-    setIsSubmitting(false);
+    try {
+      if (editingCustomer) {
+        await updateCustomer(editingCustomer.id, data);
+        toast({ title: 'Transaction updated successfully' });
+      } else {
+        await addCustomer(data);
+        toast({ title: 'Transaction added successfully' });
+      }
+    } catch (error) {
+       console.error('Failed to save transaction:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Failed to save transaction',
+            description: 'An unexpected error occurred. Please try again.',
+        });
+    } finally {
+        setEditingCustomer(null);
+        form.reset(defaultFormValues);
+        setIsSubmitting(false);
+    }
   }
 
   async function handleDeleteConfirm() {
     if (deletingCustomer) {
       try {
         await deleteCustomer(deletingCustomer.id);
-        setCustomers((prev) => prev.filter((c) => c.id !== deletingCustomer.id));
         toast({ title: 'Transaction deleted' });
         setDeletingCustomer(null);
       } catch (error) {
@@ -296,7 +268,6 @@ export default function CustomersPage() {
           title: 'Failed to delete transaction',
           description: 'An unexpected error occurred. Please try again.',
         });
-        fetchCustomers();
       }
     }
   }
