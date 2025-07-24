@@ -42,7 +42,7 @@ export default function SignupPage() {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      email: '',
+      email: 'vr2945877@gmail.com',
       password: '',
     },
   });
