@@ -378,13 +378,13 @@ export default function CustomersPage() {
                     </TableHeader>
                     <TableBody>
                         {statementData.transactions.map((t) => (
-                            <TableRow key={t.id}>
-                                <TableCell className="border">{format(t.createdAt, 'dd/MM/yy')}</TableCell>
-                                <TableCell className="text-center border">{t.bags}</TableCell>
-                                <TableCell className="text-right border">{t.pricePerBag.toFixed(2)}</TableCell>
-                                <TableCell className="text-right border">{t.totalAmount.toFixed(2)}</TableCell>
-                                <TableCell className="text-right border">{t.paid.toFixed(2)}</TableCell>
-                                <TableCell className="text-right border">
+                            <TableRow key={t.id} className="border-b">
+                                <TableCell className="border-x">{format(t.createdAt, 'dd/MM/yy')}</TableCell>
+                                <TableCell className="text-center border-x">{t.bags}</TableCell>
+                                <TableCell className="text-right border-x">{t.pricePerBag.toFixed(2)}</TableCell>
+                                <TableCell className="text-right border-x">{t.totalAmount.toFixed(2)}</TableCell>
+                                <TableCell className="text-right border-x">{t.paid.toFixed(2)}</TableCell>
+                                <TableCell className="text-right border-x">
                                   {t.pending <= 0 ? (
                                     <Badge variant="secondary" className='text-green-600'>Paid</Badge>
                                   ) : t.paid > 0 ? (
