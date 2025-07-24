@@ -13,7 +13,6 @@ import { subscribeToCustomers, type Customer } from '@/services/customerService'
 import { subscribeToPayouts, type Payout } from '@/services/payoutService';
 import { useToast } from '@/hooks/use-toast';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { useAuth } from '@/lib/auth.tsx';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -160,16 +159,8 @@ export default function Home() {
   const [isDataLoading, setIsDataLoading] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
-  const { authUser, isLoading: isAuthLoading } = useAuth();
 
   useEffect(() => {
-    if (isAuthLoading || !authUser) {
-      if (!isAuthLoading && !authUser) {
-         router.push('/login');
-      }
-      return;
-    };
-    
     if (!isFirebaseConfigured) {
       setIsDataLoading(false);
       return;
@@ -209,7 +200,7 @@ export default function Home() {
       unsubscribeCustomers();
       unsubscribePayouts();
     };
-  }, [isDataLoading, toast, authUser, isAuthLoading, router]);
+  }, [isDataLoading, toast, router]);
   
   useEffect(() => {
     if (isDataLoading) {
@@ -299,7 +290,7 @@ export default function Home() {
   }, [customers]);
 
 
-  if (isAuthLoading || isDataLoading) {
+  if (isDataLoading) {
     return <DashboardSkeleton />;
   }
 
