@@ -19,6 +19,7 @@ import {
   CustomerFormSchema,
   subscribeToCustomers,
 } from '@/services/customerService';
+import { getSettings, type SettingsData } from '@/services/settingsService';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -83,6 +84,7 @@ type StatementData = {
   totalAmount: number;
   totalPaid: number;
   totalPending: number;
+  companyDetails: SettingsData | null;
 };
 
 export default function CustomersPage() {
@@ -93,6 +95,7 @@ export default function CustomersPage() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCustomer, setEditingCustomer] = React.useState<Customer | null>(null);
   const [statementData, setStatementData] = React.useState<StatementData | null>(null);
+  const [companyDetails, setCompanyDetails] = React.useState<SettingsData | null>(null);
   const [deletingCustomer, setDeletingCustomer] = React.useState<Customer | null>(null);
   
   const customerNameFilter = searchParams.get('customerName');
@@ -100,6 +103,14 @@ export default function CustomersPage() {
 
   const [filter, setFilter] = React.useState(customerNameFilter ? 'all' : 'pending');
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    async function fetchCompanySettings() {
+        const settings = await getSettings();
+        setCompanyDetails(settings);
+    }
+    fetchCompanySettings();
+  }, []);
 
   React.useEffect(() => {
     if (searchParams.get('add') === 'true') {
@@ -209,6 +220,7 @@ export default function CustomersPage() {
         totalAmount: customer.totalAmount,
         totalPaid: customer.paid,
         totalPending: customer.pending,
+        companyDetails: companyDetails,
       });
       return;
     }
@@ -225,8 +237,9 @@ export default function CustomersPage() {
       totalAmount,
       totalPaid,
       totalPending,
+      companyDetails: companyDetails,
     });
-  }, [customers, toast]);
+  }, [customers, toast, companyDetails]);
 
   React.useEffect(() => {
     if (customers.length > 0) {
@@ -317,14 +330,27 @@ export default function CustomersPage() {
                 </div>
                 <div className="space-y-6 text-sm">
                   <div className="grid gap-4">
-                    <div>
-                      <h3 className="mb-2 text-lg font-bold">
-                        AHOBILESHWARA FOOD PRODUCTS
-                      </h3>
-                      <p className="text-muted-foreground">Periyapalayam</p>
-                      <p className="text-muted-foreground">Enambakkam rd,</p>
-                      <p className="text-muted-foreground">Chennai 601102.</p>
-                    </div>
+                    {statementData.companyDetails ? (
+                      <div>
+                        <h3 className="mb-2 text-lg font-bold">
+                          {statementData.companyDetails.companyName}
+                        </h3>
+                        <p className="text-muted-foreground">{statementData.companyDetails.addressLine1}</p>
+                        <p className="text-muted-foreground">{statementData.companyDetails.addressLine2}</p>
+                        <p className="text-muted-foreground">
+                          {statementData.companyDetails.city} {statementData.companyDetails.zipCode}
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <h3 className="mb-2 text-lg font-bold">
+                          AHOBILESHWARA FOOD PRODUCTS
+                        </h3>
+                        <p className="text-muted-foreground">Periyapalayam</p>
+                        <p className="text-muted-foreground">Enambakkam rd,</p>
+                        <p className="text-muted-foreground">Chennai 601102.</p>
+                      </div>
+                    )}
                     <div className="grid grid-cols-2">
                         <div>
                             <h4 className="font-semibold">Statement for:</h4>
@@ -628,3 +654,4 @@ export default function CustomersPage() {
     </>
   );
 }
+
