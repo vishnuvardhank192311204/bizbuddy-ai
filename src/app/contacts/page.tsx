@@ -305,7 +305,7 @@ export default function CustomersPage() {
   
   const handleShare = async () => {
     if (statementData && statementData.transactions.length > 0) {
-      const customerId = statementData.transactions[0].id;
+      const customerId = statementData.transactions[statementData.transactions.length - 1].id;
       const url = `${window.location.origin}/contacts?customerId=${customerId}`;
       const shareData = {
         title: `Bill for ${statementData.customerInfo.name}`,
@@ -323,7 +323,7 @@ export default function CustomersPage() {
             description: 'Web Share API is not supported in your browser.',
           });
         }
-      } catch (error) {
+      } catch (error) => {
         console.error('Error sharing:', error);
         toast({
             variant: 'destructive',
@@ -347,8 +347,8 @@ export default function CustomersPage() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2 no-print">
-                <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4"/>Share</Button>
-                <Button variant="outline" onClick={() => window.print()}>Print</Button>
+                <Button variant="outline" size="sm" onClick={handleShare}><Share2 className="mr-2 h-4 w-4"/>Share</Button>
+                <Button variant="outline" size="sm" onClick={() => window.print()}>Print</Button>
                 <Button variant="ghost" size="icon" onClick={() => setStatementData(null)}>
                   <X className="h-4 w-4" />
                   <span className="sr-only">Close</span>
@@ -402,8 +402,8 @@ export default function CustomersPage() {
                     <TableHeader>
                       <TableRow>
                         <TableHead className="border">Date</TableHead>
-                        <TableHead className="text-center border">Bags</TableHead>
-                        <TableHead className="text-right border">Rate</TableHead>
+                        <TableHead className="text-center border hidden md:table-cell">Bags</TableHead>
+                        <TableHead className="text-right border hidden md:table-cell">Rate</TableHead>
                         <TableHead className="text-right border">Total</TableHead>
                         <TableHead className="text-right border">Paid</TableHead>
                         <TableHead className="text-right border">Status</TableHead>
@@ -413,8 +413,8 @@ export default function CustomersPage() {
                         {statementData.transactions.map((t) => (
                             <TableRow key={t.id} className="border-b">
                                 <TableCell className="border-x">{format(t.createdAt, 'dd/MM/yy')}</TableCell>
-                                <TableCell className="text-center border-x">{t.bags}</TableCell>
-                                <TableCell className="text-right border-x">{t.pricePerBag.toFixed(2)}</TableCell>
+                                <TableCell className="text-center border-x hidden md:table-cell">{t.bags}</TableCell>
+                                <TableCell className="text-right border-x hidden md:table-cell">{t.pricePerBag.toFixed(2)}</TableCell>
                                 <TableCell className="text-right border-x">{t.totalAmount.toFixed(2)}</TableCell>
                                 <TableCell className="text-right border-x">{t.paid.toFixed(2)}</TableCell>
                                 <TableCell className="text-right border-x">
@@ -507,11 +507,11 @@ export default function CustomersPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Customer</TableHead>
-                      <TableHead>Contact</TableHead>
-                      <TableHead className="text-center">Bags</TableHead>
-                      <TableHead className="text-right">Price/Bag</TableHead>
+                      <TableHead className="hidden md:table-cell">Contact</TableHead>
+                      <TableHead className="text-center hidden sm:table-cell">Bags</TableHead>
+                      <TableHead className="text-right hidden lg:table-cell">Price/Bag</TableHead>
                       <TableHead className="text-right">Total</TableHead>
-                      <TableHead className="text-right">Paid</TableHead>
+                      <TableHead className="text-right hidden sm:table-cell">Paid</TableHead>
                       <TableHead className="text-right">Pending</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
@@ -521,14 +521,15 @@ export default function CustomersPage() {
                       <TableRow key={customer.id}>
                         <TableCell>
                           <div className="font-medium">{customer.name}</div>
+                          <div className="text-sm text-muted-foreground md:hidden">{customer.phone}</div>
                         </TableCell>
-                        <TableCell>{customer.phone}</TableCell>
-                        <TableCell className="text-center">{customer.bags}</TableCell>
-                        <TableCell className="text-right">{customer.pricePerBag.toFixed(2)}</TableCell>
+                        <TableCell className="hidden md:table-cell">{customer.phone}</TableCell>
+                        <TableCell className="text-center hidden sm:table-cell">{customer.bags}</TableCell>
+                        <TableCell className="text-right hidden lg:table-cell">{customer.pricePerBag.toFixed(2)}</TableCell>
                         <TableCell className="text-right">{customer.totalAmount.toFixed(2)}</TableCell>
-                        <TableCell className="text-right">{customer.paid.toFixed(2)}</TableCell>
+                        <TableCell className="text-right hidden sm:table-cell">{customer.paid.toFixed(2)}</TableCell>
                         <TableCell className="text-right">{customer.pending.toFixed(2)}</TableCell>
-                        <TableCell className="text-right space-x-2">
+                        <TableCell className="text-right space-x-0 md:space-x-2">
                           <Button variant="ghost" size="icon" onClick={() => handleViewBillClick(customer)}>
                             <Receipt className="w-4 h-4" />
                             <span className="sr-only">View Bill</span>
@@ -701,4 +702,3 @@ export default function CustomersPage() {
     </>
   );
 }
-

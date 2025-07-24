@@ -201,7 +201,7 @@ export default function PayoutsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
+                    <TableHead className="hidden sm:table-cell">Date</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -210,10 +210,13 @@ export default function PayoutsPage() {
                 <TableBody>
                   {sortedPayouts.map((payout) => (
                     <TableRow key={payout.id}>
-                      <TableCell>{format(payout.payoutDate, 'PPP')}</TableCell>
-                      <TableCell className="font-medium">{payout.description}</TableCell>
+                      <TableCell className="hidden sm:table-cell">{format(payout.payoutDate, 'PPP')}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="font-medium">{payout.description}</div>
+                        <div className="text-sm text-muted-foreground sm:hidden">{format(payout.payoutDate, 'PPP')}</div>
+                      </TableCell>
                       <TableCell className="text-right">{payout.amount.toFixed(2)}</TableCell>
-                      <TableCell className="text-right space-x-2">
+                      <TableCell className="text-right space-x-0 md:space-x-2">
                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(payout)}>
                           <Pencil className="w-4 h-4" />
                           <span className="sr-only">Edit</span>

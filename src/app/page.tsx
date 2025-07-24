@@ -369,7 +369,7 @@ export default function Home() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Customer</TableHead>
-                    <TableHead className="hidden xl:table-column">Date</TableHead>
+                    <TableHead className="hidden sm:table-cell">Date</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -386,7 +386,7 @@ export default function Home() {
                           {transaction.email}
                         </div>
                       </TableCell>
-                      <TableCell className="hidden xl:table-column">{transaction.date}</TableCell>
+                      <TableCell className="hidden sm:table-cell">{transaction.date}</TableCell>
                       <TableCell className="text-right">{transaction.amount}</TableCell>
                     </TableRow>
                   ))}
