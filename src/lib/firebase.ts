@@ -1,4 +1,3 @@
-// This file is designated as a client-side module
 'use client';
 
 import { initializeApp, getApp, getApps } from 'firebase/app';

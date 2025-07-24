@@ -71,19 +71,20 @@ export default function LoginPage() {
       let description = 'An unexpected error occurred. Please try again.';
       switch (error.code) {
         case 'auth/user-not-found':
-          description = 'No account found with this email. Please sign up.';
+        case 'auth/invalid-credential':
+          description = 'Invalid email or password. Please check your credentials and try again.';
           break;
         case 'auth/wrong-password':
           description = 'Incorrect password. Please try again or reset your password.';
           break;
-        case 'auth/invalid-credential':
-           description = 'Invalid email or password. Please check your credentials.';
-          break;
         case 'auth/too-many-requests':
           description = 'Too many login attempts. Please try again later.';
           break;
+        case 'auth/configuration-not-found':
+           description = 'Firebase configuration is missing or invalid. Please contact support.';
+           break;
         default:
-          description = `An unexpected error occurred: ${error.message}`;
+          description = error.message || 'An unexpected error occurred.';
           break;
       }
       toast({

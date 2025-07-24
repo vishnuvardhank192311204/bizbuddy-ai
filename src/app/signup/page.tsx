@@ -69,8 +69,11 @@ export default function SignupPage() {
         case 'auth/invalid-email':
           description = 'The email address is not valid. Please enter a valid email.';
           break;
+        case 'auth/configuration-not-found':
+           description = 'Firebase configuration is missing or invalid. Please contact support.';
+           break;
         default:
-           description = `An unexpected error occurred: ${error.message}`;
+           description = error.message || 'An unexpected error occurred.';
            break;
       }
       toast({
