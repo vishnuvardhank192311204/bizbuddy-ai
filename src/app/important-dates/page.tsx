@@ -59,15 +59,27 @@ const FormSchema = z.object({
 
 type ImportantDate = { id: string; description: string; date: Date };
 
-const initialDates: ImportantDate[] = [
-  { id: '1', description: 'Quarterly Tax Filing Deadline', date: new Date('2024-09-15') },
-  { id: '2', description: 'Product Launch - "Phoenix"', date: new Date('2024-10-01') },
-  { id: '3', description: 'Annual Shareholder Meeting', date: new Date('2024-11-20') },
-];
-
 export default function ImportantDatesPage() {
-  const [dates, setDates] = React.useState<ImportantDate[]>(initialDates);
+  const [dates, setDates] = React.useState<ImportantDate[]>([]);
   const [open, setOpen] = React.useState(false);
+  
+  React.useEffect(() => {
+    try {
+      const storedDates = localStorage.getItem('importantDates');
+      if (storedDates) {
+        const parsedDates = JSON.parse(storedDates).map((d: any) => ({...d, date: new Date(d.date)}));
+        setDates(parsedDates);
+      }
+    } catch (e) {
+      console.error("Failed to parse dates from localStorage", e);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (dates.length > 0) {
+      localStorage.setItem('importantDates', JSON.stringify(dates));
+    }
+  }, [dates]);
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -91,7 +103,11 @@ export default function ImportantDatesPage() {
   }
 
   function deleteDate(id: string) {
-    setDates(dates.filter((date) => date.id !== id));
+    const newDates = dates.filter((date) => date.id !== id);
+    setDates(newDates);
+    if(newDates.length === 0) {
+      localStorage.removeItem('importantDates');
+    }
   }
 
   const sortedDates = React.useMemo(() => {
