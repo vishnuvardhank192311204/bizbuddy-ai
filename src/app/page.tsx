@@ -1,19 +1,19 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   CreditCard,
-  Users,
   ArrowRightLeft,
 } from 'lucide-react';
 import { subscribeToCustomers, type Customer } from '@/services/customerService';
 import { subscribeToPayouts, type Payout } from '@/services/payoutService';
 import { useToast } from '@/hooks/use-toast';
 import { isFirebaseConfigured } from '@/lib/firebase';
+import { useAuth } from '@/lib/auth';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -157,20 +157,28 @@ function DashboardSkeleton() {
 export default function Home() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [payouts, setPayouts] = useState<Payout[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isDataLoading, setIsDataLoading] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
+  const { authUser, isLoading: isAuthLoading } = useAuth();
 
   useEffect(() => {
+    if (isAuthLoading || !authUser) {
+      if (!isAuthLoading && !authUser) {
+         router.push('/login');
+      }
+      return;
+    };
+    
     if (!isFirebaseConfigured) {
-      setIsLoading(false);
+      setIsDataLoading(false);
       return;
     }
 
     const unsubscribeCustomers = subscribeToCustomers(
       (fetchedCustomers) => {
         setCustomers(fetchedCustomers);
-        if (isLoading) setIsLoading(false);
+        if (isDataLoading) setIsDataLoading(false);
       },
       (error) => {
         console.error("Error fetching customers for dashboard:", error);
@@ -178,14 +186,14 @@ export default function Home() {
             variant: 'destructive',
             title: 'Failed to load customer data',
         });
-        setIsLoading(false);
+        setIsDataLoading(false);
       }
     );
 
     const unsubscribePayouts = subscribeToPayouts(
       (fetchedPayouts) => {
         setPayouts(fetchedPayouts);
-        if (isLoading) setIsLoading(false);
+        if (isDataLoading) setIsDataLoading(false);
       },
       (error) => {
         console.error("Error fetching payouts for dashboard:", error);
@@ -193,7 +201,7 @@ export default function Home() {
             variant: 'destructive',
             title: 'Failed to load payout data',
         });
-        setIsLoading(false);
+        setIsDataLoading(false);
       }
     );
 
@@ -201,10 +209,10 @@ export default function Home() {
       unsubscribeCustomers();
       unsubscribePayouts();
     };
-  }, [isLoading, toast]);
+  }, [isDataLoading, toast, authUser, isAuthLoading, router]);
   
   useEffect(() => {
-    if (isLoading) {
+    if (isDataLoading) {
       return;
     }
 
@@ -236,7 +244,7 @@ export default function Home() {
     }
     
     localStorage.setItem('lastVisited', now.toISOString());
-  }, [isLoading, customers, payouts, toast]);
+  }, [isDataLoading, customers, payouts, toast]);
 
   const metrics = useMemo(() => {
     const totalCustomers = customers.length;
@@ -291,7 +299,7 @@ export default function Home() {
   }, [customers]);
 
 
-  if (isLoading) {
+  if (isAuthLoading || isDataLoading) {
     return <DashboardSkeleton />;
   }
 
@@ -457,3 +465,4 @@ export default function Home() {
     </div>
   );
 }
+
