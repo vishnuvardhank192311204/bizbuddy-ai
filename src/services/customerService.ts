@@ -1,5 +1,6 @@
+'use client';
 
-import { db, isFirebaseConfigured } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import {
   collection,
   addDoc,
@@ -53,11 +54,6 @@ export const subscribeToCustomers = (
   callback: (customers: Customer[]) => void,
   onError: (error: Error) => void
 ) => {
-  if (!isFirebaseConfigured) {
-    callback([]);
-    return () => {};
-  }
-
   const customersCollection = collection(db, 'customers');
   const q = query(customersCollection, orderBy('createdAt', 'desc'));
   
@@ -76,9 +72,6 @@ export const subscribeToCustomers = (
 };
 
 export const addCustomer = async (customerData: CustomerData): Promise<string> => {
-    if (!isFirebaseConfigured) {
-      throw new Error("Firebase is not configured.");
-    }
     const customersCollection = collection(db, 'customers');
     const docRef = await addDoc(customersCollection, {
         ...customerData,
@@ -88,9 +81,6 @@ export const addCustomer = async (customerData: CustomerData): Promise<string> =
 };
 
 export const updateCustomer = async (id: string, customerData: Partial<CustomerData>): Promise<void> => {
-    if (!isFirebaseConfigured) {
-       throw new Error("Firebase is not configured.");
-    }
     const customerDoc = doc(db, 'customers', id);
     await updateDoc(customerDoc, customerData);
 };
@@ -101,10 +91,6 @@ export const updateCustomerContact = async (
   newName: string,
   newPhone: string
 ): Promise<void> => {
-  if (!isFirebaseConfigured) {
-    throw new Error('Firebase is not configured.');
-  }
-
   const customersCollection = collection(db, 'customers');
   const q = query(
     customersCollection,
@@ -129,9 +115,6 @@ export const updateCustomerContact = async (
 
 
 export const deleteCustomer = async (id: string): Promise<void> => {
-    if (!isFirebaseConfigured) {
-      throw new Error("Firebase is not configured.");
-    }
     const customerDoc = doc(db, 'customers', id);
     await deleteDoc(customerDoc);
 };

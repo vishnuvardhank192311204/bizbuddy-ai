@@ -1,4 +1,6 @@
-import { db, isFirebaseConfigured } from '@/lib/firebase';
+'use client';
+
+import { db } from '@/lib/firebase';
 import {
   collection,
   addDoc,
@@ -41,11 +43,6 @@ export const subscribeToPayouts = (
   callback: (payouts: Payout[]) => void,
   onError: (error: Error) => void
 ) => {
-  if (!isFirebaseConfigured) {
-    callback([]);
-    return () => {};
-  }
-
   const payoutsCollection = collection(db, 'payouts');
   const q = query(payoutsCollection, orderBy('payoutDate', 'desc'));
   
@@ -64,9 +61,6 @@ export const subscribeToPayouts = (
 };
 
 export const addPayout = async (payoutData: PayoutData): Promise<string> => {
-    if (!isFirebaseConfigured) {
-      throw new Error("Firebase is not configured.");
-    }
     const payoutsCollection = collection(db, 'payouts');
     const docRef = await addDoc(payoutsCollection, {
         ...payoutData,
@@ -76,9 +70,6 @@ export const addPayout = async (payoutData: PayoutData): Promise<string> => {
 };
 
 export const updatePayout = async (id: string, payoutData: Partial<PayoutData>): Promise<void> => {
-    if (!isFirebaseConfigured) {
-      throw new Error("Firebase is not configured.");
-    }
     const payoutDoc = doc(db, 'payouts', id);
     const dataToUpdate: any = { ...payoutData };
     if (payoutData.payoutDate) {
@@ -88,9 +79,6 @@ export const updatePayout = async (id: string, payoutData: Partial<PayoutData>):
 };
 
 export const deletePayout = async (id: string): Promise<void> => {
-    if (!isFirebaseConfigured) {
-        throw new Error("Firebase is not configured.");
-    }
     const payoutDoc = doc(db, 'payouts', id);
     await deleteDoc(payoutDoc);
 };
