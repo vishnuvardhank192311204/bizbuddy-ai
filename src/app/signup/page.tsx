@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Loader2, Mail, KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { FirebaseError } from 'firebase/app';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -63,10 +64,26 @@ export default function SignupPage() {
       router.push('/');
     } catch (error: any) {
       console.error(error);
+      let description = 'An unexpected error occurred. Please try again.';
+      if (error instanceof FirebaseError) {
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            description = 'This email is already in use. Please use a different email or log in.';
+            break;
+          case 'auth/weak-password':
+            description = 'The password is too weak. Please use a stronger password.';
+            break;
+           case 'auth/operation-not-allowed':
+            description = 'Email/password sign up is not enabled. Please contact support.';
+            break;
+          default:
+            description = error.message;
+        }
+      }
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: error.message || 'An unexpected error occurred. Please try again.',
+        description,
       });
     }
     setIsLoading(false);
