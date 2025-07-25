@@ -26,6 +26,7 @@ import {
   Users,
   Settings,
   LogOut,
+  ArrowLeft,
 } from 'lucide-react';
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -149,7 +150,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
           <SidebarTrigger className="md:hidden" />
-          <h1 className="text-xl font-semibold hidden md:block">{getCurrentPageTitle()}</h1>
+          {pathname !== '/' && (
+            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => router.back()}>
+                <ArrowLeft className="h-5 w-5" />
+                <span className="sr-only">Back</span>
+            </Button>
+          )}
+          <h1 className="text-xl font-semibold">{getCurrentPageTitle()}</h1>
         </header>
         <main className="flex-1 p-4 md:p-6">
           <FirebaseNotConfiguredWarning />
