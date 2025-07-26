@@ -210,13 +210,14 @@ export default function Home() {
   }, [user, authLoading, isDataLoading, toast, router]);
   
   useEffect(() => {
-    if (isDataLoading || authLoading) {
+    // This effect should only run on the client after hydration
+    if (typeof window === 'undefined' || isDataLoading || authLoading) {
       return;
     }
-
+  
     const lastVisited = localStorage.getItem('lastVisited');
     const now = new Date();
-
+  
     if (lastVisited) {
       const lastVisitedDate = new Date(lastVisited);
       
