@@ -210,10 +210,7 @@ export default function Home() {
   }, [user, authLoading, isDataLoading, toast, router]);
   
   useEffect(() => {
-    // This effect should only run on the client after hydration
-    if (typeof window === 'undefined' || isDataLoading || authLoading) {
-      return;
-    }
+    if (authLoading || isDataLoading) return;
   
     const lastVisited = localStorage.getItem('lastVisited');
     const now = new Date();
@@ -243,7 +240,7 @@ export default function Home() {
     }
     
     localStorage.setItem('lastVisited', now.toISOString());
-  }, [isDataLoading, authLoading, customers, payouts, toast]);
+  }, [customers, payouts, toast, authLoading, isDataLoading]);
 
   const metrics = useMemo(() => {
     const totalCustomers = customers.length;
