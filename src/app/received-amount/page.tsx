@@ -2,6 +2,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { subscribeToCustomers, type Customer } from '@/services/customerService';
 import { format } from 'date-fns';
 import {
@@ -28,6 +29,7 @@ export default function ReceivedAmountPage() {
   const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
+  const router = useRouter();
 
   React.useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -60,6 +62,10 @@ export default function ReceivedAmountPage() {
     const total = filtered.reduce((sum, c) => sum + c.paid, 0);
     return { customersWithPayments: filtered, totalReceived: total };
   }, [customers]);
+
+  const handleRowClick = (customerId: string) => {
+    router.push(`/contacts?customerId=${customerId}`);
+  };
 
   return (
     <Card>
@@ -104,7 +110,7 @@ export default function ReceivedAmountPage() {
               </TableHeader>
               <TableBody>
                 {customersWithPayments.map((customer) => (
-                  <TableRow key={customer.id}>
+                  <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer">
                     <TableCell>{format(customer.createdAt, 'PPP')}</TableCell>
                     <TableCell className="font-medium">
                       {customer.name}
@@ -127,5 +133,3 @@ export default function ReceivedAmountPage() {
     </Card>
   );
 }
-
-    

@@ -228,7 +228,7 @@ export default function PayoutsPage() {
                 </TableHeader>
                 <TableBody>
                   {sortedPayouts.map((payout) => (
-                    <TableRow key={payout.id}>
+                    <TableRow key={payout.id} onClick={() => handleEditClick(payout)} className="cursor-pointer">
                       <TableCell className="hidden sm:table-cell">{format(payout.payoutDate, 'PPP')}</TableCell>
                       <TableCell className="font-medium">
                         <div className="font-medium">{payout.description}</div>
@@ -236,11 +236,11 @@ export default function PayoutsPage() {
                       </TableCell>
                       <TableCell className="text-right">{payout.amount.toFixed(2)}</TableCell>
                       <TableCell className="text-right space-x-0 md:space-x-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(payout)}>
+                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleEditClick(payout); }}>
                           <Pencil className="w-4 h-4" />
                           <span className="sr-only">Edit</span>
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => setDeletingPayout(payout)}>
+                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setDeletingPayout(payout); }}>
                           <Trash2 className="w-4 h-4" />
                           <span className="sr-only">Delete</span>
                         </Button>
@@ -365,5 +365,3 @@ export default function PayoutsPage() {
     </>
   );
 }
-
-    

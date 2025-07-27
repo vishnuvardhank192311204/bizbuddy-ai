@@ -2,6 +2,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { subscribeToCustomers, type Customer } from '@/services/customerService';
 import {
   Card,
@@ -26,6 +27,7 @@ export default function PendingPaymentsPage() {
   const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
+  const router = useRouter();
 
   React.useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -58,6 +60,10 @@ export default function PendingPaymentsPage() {
     const total = filtered.reduce((sum, c) => sum + c.pending, 0);
     return { pendingCustomers: filtered, totalPending: total };
   }, [customers]);
+
+  const handleRowClick = (customerId: string) => {
+    router.push(`/contacts?customerId=${customerId}`);
+  };
 
   return (
     <Card>
@@ -106,7 +112,7 @@ export default function PendingPaymentsPage() {
               </TableHeader>
               <TableBody>
                 {pendingCustomers.map((customer) => (
-                  <TableRow key={customer.id}>
+                  <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer">
                     <TableCell className="font-medium">
                       {customer.name}
                     </TableCell>
@@ -135,5 +141,3 @@ export default function PendingPaymentsPage() {
     </Card>
   );
 }
-
-    
