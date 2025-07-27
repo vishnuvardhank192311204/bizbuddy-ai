@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SettingsPage() {
   const [isLoading, setIsLoading] = React.useState(true);
@@ -104,30 +105,30 @@ export default function SettingsPage() {
              {isLoading ? (
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <div className="h-4 w-24 bg-muted rounded"></div>
-                        <div className="h-10 w-full bg-muted rounded-md"></div>
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-10 w-full" />
                     </div>
                      <div className="space-y-2">
-                        <div className="h-4 w-24 bg-muted rounded"></div>
-                        <div className="h-10 w-full bg-muted rounded-md"></div>
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-10 w-full" />
                     </div>
                      <div className="space-y-2">
-                        <div className="h-4 w-24 bg-muted rounded"></div>
-                        <div className="h-10 w-full bg-muted rounded-md"></div>
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-10 w-full" />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <div className="h-4 w-24 bg-muted rounded"></div>
-                            <div className="h-10 w-full bg-muted rounded-md"></div>
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-10 w-full" />
                         </div>
                         <div className="space-y-2">
-                            <div className="h-4 w-24 bg-muted rounded"></div>
-                            <div className="h-10 w-full bg-muted rounded-md"></div>
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-10 w-full" />
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <div className="h-4 w-24 bg-muted rounded"></div>
-                        <div className="h-10 w-full bg-muted rounded-md"></div>
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-10 w-full" />
                     </div>
                 </div>
             ) : (
@@ -231,3 +232,5 @@ export default function SettingsPage() {
     </Card>
   );
 }
+
+    

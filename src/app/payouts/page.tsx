@@ -69,6 +69,7 @@ import {
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { isFirebaseConfigured } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const defaultFormValues: PayoutData = {
   description: '',
@@ -192,9 +193,27 @@ export default function PayoutsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex items-center justify-center py-24 text-muted-foreground">
-              <Loader2 className="w-8 h-8 animate-spin mr-3" />
-              <span>Loading payouts...</span>
+            <div className="space-y-4">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="hidden sm:table-cell w-1/4"><Skeleton className="h-5 w-24" /></TableHead>
+                    <TableHead className="w-1/2"><Skeleton className="h-5 w-32" /></TableHead>
+                    <TableHead className="text-right w-1/4"><Skeleton className="h-5 w-16 ml-auto" /></TableHead>
+                    <TableHead className="text-right w-1/4"><Skeleton className="h-5 w-16 ml-auto" /></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[...Array(5)].map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           ) : (
             <>
@@ -346,3 +365,5 @@ export default function PayoutsPage() {
     </>
   );
 }
+
+    

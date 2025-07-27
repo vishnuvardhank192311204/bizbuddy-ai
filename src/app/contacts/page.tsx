@@ -67,6 +67,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const defaultFormValues: CustomerData = {
   name: '',
@@ -504,9 +505,32 @@ export default function CustomersPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-             <div className="flex items-center justify-center py-24 text-muted-foreground">
-              <Loader2 className="w-8 h-8 animate-spin mr-3" />
-              <span>Loading transactions...</span>
+             <div className="space-y-4">
+              <div className="border rounded-md">
+                <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-1/4"><Skeleton className="h-5 w-24" /></TableHead>
+                        <TableHead className="w-1/4 hidden md:table-cell"><Skeleton className="h-5 w-20" /></TableHead>
+                        <TableHead className="text-right w-1/4"><Skeleton className="h-5 w-16 ml-auto" /></TableHead>
+                        <TableHead className="text-right w-1/4"><Skeleton className="h-5 w-16 ml-auto" /></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {[...Array(5)].map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell>
+                           <Skeleton className="h-5 w-32" />
+                           <Skeleton className="h-4 w-24 mt-1 md:hidden" />
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                      </TableRow>
+                    ))}
+                    </TableBody>
+                </Table>
+              </div>
             </div>
           ) : (
             <>
@@ -710,3 +734,5 @@ export default function CustomersPage() {
     </>
   );
 }
+
+    
