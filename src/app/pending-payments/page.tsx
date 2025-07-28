@@ -112,7 +112,7 @@ export default function PendingPaymentsPage() {
               </TableHeader>
               <TableBody>
                 {pendingCustomers.map((customer) => (
-                  <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer">
+                  <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer hover:bg-muted/50">
                     <TableCell className="font-medium">
                       {customer.name}
                     </TableCell>

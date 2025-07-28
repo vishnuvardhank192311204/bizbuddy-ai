@@ -110,7 +110,7 @@ export default function ReceivedAmountPage() {
               </TableHeader>
               <TableBody>
                 {customersWithPayments.map((customer) => (
-                  <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer">
+                  <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer hover:bg-muted/50">
                     <TableCell>{format(customer.createdAt, 'PPP')}</TableCell>
                     <TableCell className="font-medium">
                       {customer.name}

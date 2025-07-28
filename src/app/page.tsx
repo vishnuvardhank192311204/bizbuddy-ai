@@ -8,6 +8,8 @@ import {
   ArrowUpRight,
   CreditCard,
   ArrowRightLeft,
+  Hourglass,
+  TrendingUp,
 } from 'lucide-react';
 import { subscribeToCustomers, type Customer } from '@/services/customerService';
 import { subscribeToPayouts, type Payout } from '@/services/payoutService';
@@ -159,8 +161,13 @@ export default function Home() {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const { user, loading: authLoading } = useAuth();
   const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
@@ -210,7 +217,7 @@ export default function Home() {
   }, [user, authLoading, isDataLoading, toast, router]);
   
   useEffect(() => {
-    if (authLoading || isDataLoading) return;
+    if (authLoading || isDataLoading || !isClient) return;
   
     const lastVisited = localStorage.getItem('lastVisited');
     const now = new Date();
@@ -240,7 +247,7 @@ export default function Home() {
     }
     
     localStorage.setItem('lastVisited', now.toISOString());
-  }, [customers, payouts, toast, authLoading, isDataLoading]);
+  }, [customers, payouts, toast, authLoading, isDataLoading, isClient]);
 
   const metrics = useMemo(() => {
     const totalCustomers = customers.length;
@@ -310,7 +317,7 @@ export default function Home() {
         </div>
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
             <Link href="/contacts">
-              <Card className="transition-colors hover:bg-muted">
+              <Card className="transition-colors hover:bg-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Transactions</CardTitle>
                   <ArrowRightLeft className="h-4 w-4 text-muted-foreground" />
@@ -322,7 +329,7 @@ export default function Home() {
               </Card>
             </Link>
             <Link href="/payouts">
-              <Card className="transition-colors hover:bg-muted">
+              <Card className="transition-colors hover:bg-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Payouts</CardTitle>
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
@@ -334,10 +341,10 @@ export default function Home() {
               </Card>
             </Link>
             <Link href="/pending-payments">
-              <Card className="transition-colors hover:bg-muted">
+              <Card className="transition-colors hover:bg-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Pending Payments</CardTitle>
-                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                  <Hourglass className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{metrics.pending.value}</div>
@@ -346,10 +353,10 @@ export default function Home() {
               </Card>
             </Link>
             <Link href="/received-amount">
-              <Card className="transition-colors hover:bg-muted">
+              <Card className="transition-colors hover:bg-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Received Amount</CardTitle>
-                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{metrics.received.value}</div>
@@ -385,7 +392,7 @@ export default function Home() {
                   {recentTransactions.map((transaction) => (
                     <TableRow
                       key={transaction.id}
-                      className="cursor-pointer"
+                      className="cursor-pointer hover:bg-muted/50"
                       onClick={() => router.push(`/contacts?customerId=${transaction.id}`)}
                     >
                       <TableCell>
@@ -464,5 +471,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
