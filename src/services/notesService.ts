@@ -15,11 +15,15 @@ import { z } from 'zod';
 
 export const NoteFormSchema = z.object({
   content: z.string().min(10, 'Note must be at least 10 characters.'),
+  customerName: z.string().min(1, "Customer name is required."),
+  customerPhone: z.string().min(1, "Customer phone is required."),
 });
 
 const NoteSchema = z.object({
   id: z.string(),
   content: z.string(),
+  customerName: z.string(),
+  customerPhone: z.string(),
   createdAt: z.date(),
 });
 
@@ -31,6 +35,8 @@ const fromFirestore = (doc: any): Note => {
   return {
     id: doc.id,
     content: data.content,
+    customerName: data.customerName,
+    customerPhone: data.customerPhone,
     createdAt: data.createdAt?.toDate() || new Date(),
   };
 };

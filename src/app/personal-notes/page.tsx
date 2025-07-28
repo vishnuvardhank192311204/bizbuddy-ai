@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { format } from 'date-fns';
-import { PlusCircle, Trash2, Loader2, BookUser } from 'lucide-react';
+import { PlusCircle, Trash2, Loader2, BookUser, ChevronDown } from 'lucide-react';
 
 import {
   addNote,
@@ -15,6 +15,10 @@ import {
   type NoteData,
   NoteFormSchema,
 } from '@/services/notesService';
+import {
+  subscribeToCustomers,
+  type Customer,
+} from '@/services/customerService';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -61,16 +65,30 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
+type UniqueCustomer = {
+  id: string;
+  name: string;
+  phone: string;
+};
 
-const defaultFormValues: NoteData = {
+const defaultFormValues: Omit<NoteData, 'customerName' | 'customerPhone'> = {
   content: '',
 };
 
 export default function PersonalNotesPage() {
   const [notes, setNotes] = React.useState<Note[]>([]);
+  const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -82,27 +100,57 @@ export default function PersonalNotesPage() {
       setIsLoading(false);
       return;
     }
-    const unsubscribe = subscribeToNotes(
+    const unsubscribeNotes = subscribeToNotes(
       (fetchedNotes) => {
         setNotes(fetchedNotes);
-        setIsLoading(false);
+        if (isLoading) setIsLoading(false);
       },
       (error) => {
         console.error('Error fetching notes:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Failed to load notes',
-        });
-        setIsLoading(false);
+        toast({ variant: 'destructive', title: 'Failed to load notes' });
+        if (isLoading) setIsLoading(false);
       }
     );
 
-    return () => unsubscribe();
-  }, [toast]);
+    const unsubscribeCustomers = subscribeToCustomers(
+      (fetchedCustomers) => {
+        setCustomers(fetchedCustomers);
+      },
+      (error) => {
+        console.error('Error fetching customers:', error);
+        toast({ variant: 'destructive', title: 'Failed to load customers' });
+      }
+    );
+
+
+    return () => {
+      unsubscribeNotes();
+      unsubscribeCustomers();
+    };
+  }, [toast, isLoading]);
+
+  const uniqueCustomers = React.useMemo<UniqueCustomer[]>(() => {
+    const customerMap = new Map<string, UniqueCustomer>();
+    customers.forEach((transaction) => {
+      const customerId = `${transaction.name.toLowerCase()}-${transaction.phone}`;
+      if (!customerMap.has(customerId)) {
+        customerMap.set(customerId, {
+          id: customerId,
+          name: transaction.name,
+          phone: transaction.phone,
+        });
+      }
+    });
+    return Array.from(customerMap.values()).sort((a,b) => a.name.localeCompare(b.name));
+  }, [customers]);
 
   const form = useForm<NoteData>({
     resolver: zodResolver(NoteFormSchema),
-    defaultValues: defaultFormValues,
+    defaultValues: {
+      content: '',
+      customerName: '',
+      customerPhone: '',
+    },
   });
 
   async function onSubmit(data: NoteData) {
@@ -110,7 +158,7 @@ export default function PersonalNotesPage() {
     try {
       await addNote(data);
       toast({ title: 'Note added successfully' });
-      form.reset(defaultFormValues);
+      form.reset({ content: '', customerName: '', customerPhone: '' });
       setDialogOpen(false);
     } catch (error) {
       console.error('Failed to save note:', error);
@@ -122,7 +170,7 @@ export default function PersonalNotesPage() {
       setIsSubmitting(false);
     }
   }
-  
+
   async function handleDeleteConfirm() {
     if (deletingNote) {
       try {
@@ -139,9 +187,20 @@ export default function PersonalNotesPage() {
     }
   }
 
-  const sortedNotes = React.useMemo(() => {
-    return [...notes].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const notesByCustomer = React.useMemo(() => {
+    const groupedNotes = new Map<string, Note[]>();
+    notes.forEach((note) => {
+      const customerId = `${note.customerName.toLowerCase()}-${note.customerPhone}`;
+      const customerNotes = groupedNotes.get(customerId) || [];
+      customerNotes.push(note);
+      groupedNotes.set(customerId, customerNotes);
+    });
+    return groupedNotes;
   }, [notes]);
+  
+  const customersWithNotes = React.useMemo(() => {
+    return uniqueCustomers.filter(c => notesByCustomer.has(c.id));
+  }, [uniqueCustomers, notesByCustomer]);
 
   return (
     <>
@@ -155,7 +214,7 @@ export default function PersonalNotesPage() {
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button disabled={uniqueCustomers.length === 0}>
                 <PlusCircle className="mr-2" /> Add Note
               </Button>
             </DialogTrigger>
@@ -163,11 +222,41 @@ export default function PersonalNotesPage() {
               <DialogHeader>
                 <DialogTitle>Add a New Note</DialogTitle>
                 <DialogDescription>
-                  Record an update or interaction.
+                  Select a customer and record an update or interaction.
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="customerName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Customer</FormLabel>
+                        <Select
+                           onValueChange={(value) => {
+                              const [name, phone] = value.split('::');
+                              field.onChange(name);
+                              form.setValue('customerPhone', phone);
+                            }}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a customer" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {uniqueCustomers.map((c) => (
+                              <SelectItem key={c.id} value={`${c.name}::${c.phone}`}>
+                                {c.name} ({c.phone})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="content"
@@ -176,7 +265,7 @@ export default function PersonalNotesPage() {
                         <FormLabel>Note</FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder="e.g., Called John Doe to confirm payment schedule. He will pay next week."
+                            placeholder="e.g., Called to confirm payment schedule."
                             {...field}
                           />
                         </FormControl>
@@ -197,50 +286,54 @@ export default function PersonalNotesPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-1/4"><Skeleton className="h-5 w-24" /></TableHead>
-                  <TableHead className="w-2/4"><Skeleton className="h-5 w-48" /></TableHead>
-                  <TableHead className="text-right w-1/4"><Skeleton className="h-5 w-16 ml-auto" /></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {[...Array(5)].map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                    <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto rounded-full" /></TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : sortedNotes.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Note</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedNotes.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-medium whitespace-nowrap">
-                      {format(item.createdAt, 'PPP p')}
-                    </TableCell>
-                    <TableCell className="whitespace-pre-wrap">{item.content}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => setDeletingNote(item)}>
-                        <Trash2 className="w-4 h-4" />
-                        <span className="sr-only">Delete</span>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+             <div className="space-y-4">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="border rounded-md p-4">
+                  <Skeleton className="h-6 w-1/3 mb-4" />
+                   <Skeleton className="h-10 w-full" />
+                </div>
+              ))}
+            </div>
+          ) : customersWithNotes.length > 0 ? (
+            <Accordion type="multiple" className="w-full">
+              {customersWithNotes.map((customer) => (
+                <AccordionItem value={customer.id} key={customer.id}>
+                  <AccordionTrigger>
+                    <div className="flex flex-col items-start text-left">
+                        <span className="font-semibold">{customer.name}</span>
+                        <span className="text-sm text-muted-foreground">{customer.phone}</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Date</TableHead>
+                          <TableHead>Note</TableHead>
+                          <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {notesByCustomer.get(customer.id)?.map((item) => (
+                          <TableRow key={item.id}>
+                            <TableCell className="font-medium whitespace-nowrap">
+                              {format(item.createdAt, 'PPP p')}
+                            </TableCell>
+                            <TableCell className="whitespace-pre-wrap">{item.content}</TableCell>
+                            <TableCell className="text-right">
+                              <Button variant="ghost" size="icon" onClick={() => setDeletingNote(item)}>
+                                <Trash2 className="w-4 h-4" />
+                                <span className="sr-only">Delete</span>
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           ) : (
             <div className="text-center py-12 text-muted-foreground">
               <BookUser className="w-12 h-12 mx-auto mb-4" />
