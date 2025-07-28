@@ -27,6 +27,7 @@ import {
   Settings,
   LogOut,
   ArrowLeft,
+  BookUser,
 } from 'lucide-react';
 import { Logo } from './icons';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -43,6 +44,7 @@ const menuItems = [
   { href: '/payouts', label: 'Payouts', icon: Banknote },
   { href: '/pending-payments', label: 'Pending Payments', icon: Hourglass },
   { href: '/received-amount', label: 'Received Amount', icon: TrendingUp },
+  { href: '/personal-notes', label: 'Personal Notes', icon: BookUser },
 ];
 
 function FirebaseNotConfiguredWarning() {
