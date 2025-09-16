@@ -330,7 +330,7 @@ export default function CustomersPage() {
           toast({
             variant: 'destructive',
             title: 'Share Permission Denied',
-            description: 'You need to grant permission to share content.',
+            description: 'You need to grant permission to share content. This may be due to browser settings or not using a secure (HTTPS) connection.',
           });
         } else {
           toast({
